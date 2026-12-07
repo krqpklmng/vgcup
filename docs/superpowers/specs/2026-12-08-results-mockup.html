@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results Sheet Mockup</title>
+<style>
+  :root { --ink:#111; --mute:#5b6168; --rule:#c9cdd2; --soft:#f3f4f5; --brand:#1f6b3a; --warn:#b42318; --warnbg:#fdecea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e8ea; color: var(--ink); font: 13px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+  /* settings */
+  aside { background: #fff; border-right: 1px solid var(--rule); padding: 16px; overflow: auto; max-height: 100vh; position: sticky; top: 0; }
+  aside h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 20px 0 8px; }
+  aside h2:first-child { margin-top: 0; }
+  label { display: block; font-size: 12px; color: var(--mute); margin: 8px 0 3px; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; font: inherit; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cat { display: grid; grid-template-columns: 110px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .cat code { font-size: 12px; background: var(--soft); padding: 4px 6px; border-radius: 4px; }
+  .ump { border: 1px solid var(--rule); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  .ump b { display: block; margin-bottom: 4px; }
+  .ump small { color: var(--mute); display: block; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  button { font: inherit; padding: 8px 12px; border-radius: 4px; border: 1px solid var(--rule); background: #fff; cursor: pointer; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .note { font-size: 12px; color: var(--mute); margin-top: 8px; }
+  .flagcount { color: var(--warn); font-weight: 600; }
+  /* sheet */
+  main { padding: 24px; overflow: auto; }
+  .page { width: 297mm; min-height: 210mm; margin: 0 auto; background: #fff; padding: 10mm 10mm 8mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+  header.sh { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 6px; }
+  .sh h1 { margin: 0; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; }
+  .sh .sub { color: var(--mute); font-size: 11px; margin-top: 2px; }
+  .sh .doc { text-align: right; font-size: 11px; color: var(--mute); }
+  .sh .doc b { display: block; color: var(--ink); font-size: 13px; letter-spacing: .08em; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  thead th { background: var(--ink); color: #fff; font-weight: 600; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; padding: 5px 4px; text-align: left; }
+  thead th.c { text-align: center; }
+  td { border-bottom: 1px solid var(--rule); padding: 4px; vertical-align: middle; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  td.no { text-align: center; font-weight: 600; width: 28px; }
+  td.catc { width: 150px; color: #333; }
+  td.team { width: 140px; }
+  td.team div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td.sc { text-align: center; width: 30px; font-size: 12px; color: var(--mute); }
+  td.sc.w { color: var(--ink); font-weight: 700; }
+  td.team.w { font-weight: 600; }
+  td.off { width: 130px; }
+  td.sig { width: 80px; }
+  td.lj { width: 130px; }
+  tr.flag td { background: var(--warnbg) !important; }
+  tr.flag td.off, tr.flag td.lj { color: var(--warn); font-weight: 600; }
+  .vs { color: var(--mute); }
+  footer.sh { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
+  .cert { display: flex; gap: 48px; align-items: flex-end; }
+  .cert .lbl { font-size: 11px; color: var(--mute); align-self: flex-start; }
+  .sigbox { width: 190px; text-align: center; font-size: 11px; }
+  .sigbox .line { border-top: 1px solid var(--ink); padding-top: 3px; font-weight: 600; margin-top: 30px; }
+  .sigbox small { color: var(--mute); }
+  .meta { font-size: 9.5px; color: var(--mute); text-align: right; }
+  .legend { font-size: 10px; color: var(--mute); margin-top: 6px; }
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .app { display: block; }
+    aside { display: none; }
+    main { padding: 0; }
+    .page { box-shadow: none; margin: 0; }
+    tr.flag td { background: none !important; }
+    tr.flag td.off, tr.flag td.lj { color: var(--ink); font-weight: 400; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h2>Results settings</h2>
+    <label for="t">Event title</label>
+    <input id="t" value="Vice Governor's Pickleball Cup 2026">
+    <label for="st">Subtitle</label>
+    <input id="st" value="Oriental Mindoro · December 11–13, 2026">
+
+    <h2>Certified by</h2>
+    <div class="row2"><div><label>Name</label><input class="cn" value="Nichole Acupido"></div><div><label>Position</label><input class="cp" value="Committee"></div></div>
+    <div class="row2"><div><label>Name</label><input class="cn" value="Joana Masongsong"></div><div><label>Position</label><input class="cp" value="Committee"></div></div>
+    <button style="margin-top:6px">+ Add committee member</button>
+
+    <h2>Category names</h2>
+    <div id="cats"></div>
+    <div class="note">Blank = the ATMOS short name is printed.</div>
+
+    <h2>Umpires &amp; line judge pairs</h2>
+    <div id="umps"></div>
+    <button>+ Add umpire</button>
+
+    <div class="btns">
+      <button class="primary" id="go">Randomly assign officials</button>
+      <button onclick="print()">Print / Save PDF</button>
+    </div>
+    <div class="note" id="status"></div>
+    <div class="note">Export / Import settings (to move to another computer) goes here.</div>
+  </aside>
+
+  <main>
+    <section class="page">
+      <header class="sh">
+        <div><h1 id="ht"></h1><div class="sub" id="hs"></div></div>
+        <div class="doc"><b>OFFICIAL RESULTS SHEET</b>Games 1–113 · Page 1 of 6</div>
+      </header>
+      <table>
+        <thead><tr>
+          <th class="c">No.</th><th>Category</th><th>Team 1</th><th class="c" colspan="2">Score</th><th>Team 2</th>
+          <th>Umpire</th><th>Signature</th><th>Line judges</th><th>Signature</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="legend">Winning team and score in bold. Best-of-3 playoff matches list one row per game.</div>
+      <footer class="sh">
+        <div class="cert"><span class="lbl">Certified by:</span><span id="certs" style="display:flex;gap:48px"></span></div>
+        <div class="meta">Generated by ATMOS · <span id="gen"></span></div>
+      </footer>
+    </section>
+  </main>
+</div>
+<script>
+const CATS = { 'NOV MX': 'Novice Category (Mixed Doubles)', 'LI MX': 'Low Intermediate Category (Mixed Doubles)', 'LI WD': 'Low Intermediate Category (Womens Doubles)', 'LI 40+ MX': 'Low Intermediate Category (40 above Mixed)', 'HI MX': '', 'HI 39- MX': 'High Intermediate Category (39 Below Mixed)' };
+const G = [
+  [1,'NOV MX',['Jon Bon Alec Belmonte','Sherlyn Ylagan'],7,11,['Vea Janine Berberabe','Jan Ivan Famatiga']],
+  [2,'NOV MX',['Karl Ivann Beredo','Karl J Beredo'],3,11,['Gemma Carriaga','Donald Jude Joya']],
+  [3,'LI MX',['Lejan Leo Balazon','John Aerol Jabat'],11,9,['Janssen Edward Badillo','Vlademier Casilla']],
+  [6,'LI WD',['Maricar Baculo','Angel Lynn Salvador'],5,11,['Kianapatrice Leuterio','Beverly Arellano']],
+  [9,'LI 40+ MX',['Ariel Maderazo','Wilnor Perez'],5,11,['Rhoda Apacible','William Abas']],
+  [55,'HI 39- MX',['Jan Cyrus Mendoza','Rowen Reejay Bacay'],9,11,['John Lester Merlan','Hyacinth Elaine Zamora']],
+  [57,'HI MX',['Harvey Ecker Zamora','Ton Quinton'],6,11,['Paul Christian Fiedacan','Harold Flores']],
+  [59,'HI MX',['Jelson Masongsong','Dewfall Abas'],10,11,['Bernie Apacible','Carmelo Pena']],
+  [69,'HI MX',['Jelson Masongsong','Medonito Magaling'],1,11,['Dewfall Abas','Arnel Vega']],
+  [70,'HI MX',['Dewfall Abas','Carmelo Pena'],0,11,['Bernie Apacible','Arnel Vega']],
+  [79,'HI MX',['Jelson Masongsong','Carmelo Pena'],4,11,['Dewfall Abas','Medonito Magaling']],
+  [80,'HI MX',['Jelson Masongsong','Bernie Apacible'],11,9,['Medonito Magaling','Arnel Vega']],
+  [96,'LI MX',['Lance Ryan Neria','Joshua Pelino'],11,13,['Janssen Edward Badillo','John Aerol Jabat']],
+  [97,'LI MX',['Lance Ryan Neria','Joshua Pelino'],11,9,['Janssen Edward Badillo','John Aerol Jabat']],
+  [98,'LI MX',['Lance Ryan Neria','Joshua Pelino'],4,11,['Janssen Edward Badillo','John Aerol Jabat']],
+  [112,'HI MX',['Bernie Apacible','Carmelo Pena'],7,11,['Arnel Vega','Dewfall Abas']],
+];
+const UMPS = [
+  { n: 'Jon Jelson Masongsong', p: [['Prynce Arvex Aliens','Jason Kyle Andalis'], ['Anthon Sean Manalo','Gideoni Clarin']] },
+  { n: 'Ronaldo Delas Alas', p: [['Keen Miel Hardin','Angelo Maslian'], ['Kione Caranay','Mary Angel Rodil']] },
+  { n: 'Jedro Vasques', p: [['Anthon Sean Manalo','Gideoni Clarin'], ['Prynce Arvex Aliens','Jason Kyle Andalis']] },
+  { n: 'Aure Loreine Millanes', p: [['Kione Caranay','Mary Angel Rodil'], ['Keen Miel Hardin','Angelo Maslian']] },
+];
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+/* name check: same word (4+ letters) or a 1-letter typo in a long word = same person (or family) */
+const words = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z]+/).filter(w => w.length >= 4);
+function lev1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; }
+const close = (x, y) => words(x).some(a => words(y).some(b => a === b || (a.length >= 5 && lev1(a, b))));
+const clash = (officials, g) => officials.some(o => [...g[2], ...g[5]].some(p => close(o, p)));
+
+let A = {};
+function assign() {
+  A = {}; const load = new Map(UMPS.map(u => [u, 0]));
+  const order = [...G].sort(() => Math.random() - .5);
+  for (const g of order) {
+    const us = [...UMPS].sort((a, b) => load.get(a) - load.get(b) || Math.random() - .5);
+    let pick = null;
+    for (const u of us) { if (clash([u.n], g)) continue;
+      const pairs = Math.random() < .5 ? u.p : [u.p[1], u.p[0]];
+      const pr = pairs.find(pr => !clash(pr, g)); if (pr) { pick = { u: u.n, lj: pr }; load.set(u, load.get(u) + 1); break; } }
+    A[g[0]] = pick || { u: '—', lj: ['—'], flag: true };
+  }
+  render();
+}
+
+function render() {
+  $('#ht').textContent = $('#t').value; $('#hs').textContent = $('#st').value;
+  const cn = [...document.querySelectorAll('.cn')], cp = [...document.querySelectorAll('.cp')];
+  $('#certs').innerHTML = cn.map((c, i) => `<div class="sigbox"><div class="line">${esc(c.value)}</div><small>${esc(cp[i].value)}</small></div>`).join('');
+  const catName = c => ($(`[data-cat="${c}"]`)?.value || '').trim() || c;
+  $('#rows').innerHTML = G.map(g => { const a = A[g[0]] || {}, w1 = g[3] > g[4];
+    return `<tr class="${a.flag ? 'flag' : ''}"><td class="no">${g[0]}</td><td class="catc">${esc(catName(g[1]))}</td>
+      <td class="team ${w1 ? 'w' : ''}">${g[2].map(n => `<div>${esc(n)}</div>`).join('')}</td>
+      <td class="sc ${w1 ? 'w' : ''}">${g[3]}</td><td class="sc ${w1 ? '' : 'w'}">${g[4]}</td>
+      <td class="team ${w1 ? '' : 'w'}">${g[5].map(n => `<div>${esc(n)}</div>`).join('')}</td>
+      <td class="off">${esc(a.u || '')}</td><td class="sig"></td><td class="lj">${(a.lj || []).map(n => `<div>${esc(n)}</div>`).join('')}</td><td class="sig"></td></tr>`; }).join('');
+  const flags = Object.values(A).filter(a => a.flag).length;
+  $('#status').innerHTML = Object.keys(A).length ? (flags ? `<span class="flagcount">${flags} game(s) have no official without a name clash — shown in red.</span>` : 'All games assigned. No official shares a name with a player in their game.') : 'Not assigned yet.';
+  $('#gen').textContent = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+$('#cats').innerHTML = Object.entries(CATS).map(([k, v]) => `<div class="cat"><code>${esc(k)}</code><input data-cat="${esc(k)}" value="${esc(v)}" placeholder="${esc(k)}"></div>`).join('');
+$('#umps').innerHTML = UMPS.map(u => `<div class="ump"><b>${esc(u.n)}</b><small>Pair 1: ${esc(u.p[0].join(' · '))}</small><small>Pair 2: ${esc(u.p[1].join(' · '))}</small></div>`).join('');
+document.addEventListener('input', render);
+$('#go').onclick = assign;
+assign();
+
+/* self-check of the name rule */
+console.assert(close('Jon Jelson Masongsong', 'Jelson Masongsong'), 'same surname should clash');
+console.assert(close('Jedro Vasques', 'Jedro Vasquez'), '1-letter typo should clash');
+console.assert(!close('Ronaldo Delas Alas', 'Ton Quinton'), 'different names should not clash');
+</script>
+</body>
+</html>
