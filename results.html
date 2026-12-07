@@ -120,7 +120,7 @@
   <main><section class="page" id="sheet"><div class="msg"><b>Loading results…</b></div></section></main>
 </div>
 <script type="module">
-import { assignOfficials, buildRows, parseSettings, catName, DEFAULT_SETTINGS } from './results-logic.js';
+import { assignOfficials, buildRows, parseSettings, catName, clashingKeys, DEFAULT_SETTINGS } from './results-logic.js';
 const REST = await import('./firestore-rest.js');
 const CFG = await import('./config.js').then(m => m.default || {}, () => ({}));
 
@@ -235,8 +235,8 @@ $('#importFile').addEventListener('change', async e => {
 let msg = null;
 function status(text, bad) { msg = { text, bad }; showStatus(); }
 function showStatus() {
-  const n = ROWS.length, a = ROWS.filter(r => S.assigned[r.key]).length, flags = ROWS.filter(r => S.assigned[r.key]?.flag).length;
-  const base = !n ? '' : !a ? 'Officials not assigned yet.' : flags ? `<span class="warn">${flags} game(s) have no official without a name clash (red). Fill them in by hand or change the umpires.</span>`
+  const n = ROWS.length, a = ROWS.filter(r => S.assigned[r.key]).length, flags = ROWS.filter(r => S.assigned[r.key]?.flag).length, clash = clashingKeys(ROWS, S.assigned).length;
+  const base = !n ? '' : !a ? 'Officials not assigned yet.' : clash ? `<span class="warn">${clash} game(s) now have an official who shares a name with a player (red). Press “Randomly assign officials” again.</span>` : flags ? `<span class="warn">${flags} game(s) have no official without a name clash (red). Fill them in by hand or change the umpires.</span>`
     : a < n ? `<span class="warn">${n - a} new game(s) have no officials. Press “Randomly assign officials” again.</span>` : `All ${n} games have officials. No official shares a name with a player in their game.`;
   $('#status').innerHTML = msg ? `<span class="${msg.bad ? 'warn' : ''}">${esc(msg.text)}</span>` : base;
   msg = null;
@@ -250,11 +250,12 @@ function render() {
   const title = S.title.trim() || setupTitle() || 'Event title', sub = S.subtitle.trim() || EV.setup.venue || '';
   const multi = new Set(ROWS.map(r => r.key.split(':')[0])).size > 1;
   let lastDay = null, body = '';
+  const CLASH = new Set(clashingKeys(ROWS, S.assigned));
   for (const r of ROWS) {
     const di = r.key.split(':')[0];
     if (multi && di !== lastDay) { lastDay = di; const i = +di.slice(1); body += `<tr class="day"><td colspan="10">Day ${i + 1}${fmtDay(EV.days[i]) ? ' · ' + esc(fmtDay(EV.days[i])) : ''}</td></tr>`; }
     const o = S.assigned[r.key] || {}, w1 = r.a > r.b, w2 = r.b > r.a;
-    body += `<tr class="${o.flag ? 'flag' : ''}"><td class="no">${r.num || ''}</td><td class="catc">${esc(catName(S, r.cat))}</td>
+    body += `<tr class="${o.flag || CLASH.has(r.key) ? 'flag' : ''}"><td class="no">${r.num || ''}</td><td class="catc">${esc(catName(S, r.cat))}</td>
       ${team(r.t1, w1)}<td class="sc ${w1 ? 'w' : ''}">${r.a}</td><td class="sc ${w2 ? 'w' : ''}">${r.b}</td>${team(r.t2, w2)}
       <td class="off">${o.flag ? 'No match' : esc(o.umpire || '')}</td><td class="sig"></td>
       <td class="lj">${(o.judges || []).map(n => `<div>${esc(n)}</div>`).join('')}</td><td class="sig"></td></tr>`;

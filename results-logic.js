@@ -39,6 +39,12 @@ export function assignOfficials(rows, umpires, rand = Math.random) {
   return out;
 }
 
+/* stored officials that clash now (players or umpire names changed after the draw) */
+export const clashingKeys = (rows, assigned) => rows.filter(r => {
+  const o = (assigned || {})[r.key];
+  return o && !o.flag && officialsClash([o.umpire, ...(o.judges || [])], r.players);
+}).map(r => r.key);
+
 /* ---- rows: every finished game, scheduled ones and playoff games (one row per game of a series) ---- */
 export const numOf = no => parseInt(String(no ?? '').replace(/\D/g, ''), 10) || 0;
 const names = v => Array.isArray(v) ? v.map(String) : v === 'BYE' ? ['BYE'] : [];
@@ -56,14 +62,14 @@ export function buildRows(days) {
       rows.push({ key: `d${d}:${g.no}`, num: numOf(g.no), cat: g.cat || '', t1: names(g.t1), t2: names(g.t2), a: e.a, b: e.b });
     }
     // playoff games: the status entry linked by the queue doc id q gives the game number; the rest are numbered after
-    let max = Math.max(0, ...Object.keys(st).map(numOf)), pi = 0;
+    let max = Math.max(0, ...Object.keys(st).map(numOf));
     for (const b of (x.bd && x.bd.playoffs) || []) {
       const keys = Object.keys(b.matches || {}).sort((p, q) => (p === '3rd') - (q === '3rd') || p.localeCompare(q, undefined, { numeric: true }));
       for (const k of keys) {
-        const m = b.matches[k], linked = m.q && Object.keys(st).find(no => st[no].q === m.q);
+        const m = b.matches[k], linked = m.q && Object.keys(st).find(no => st[no] && st[no].q === m.q);
         (m.games || []).filter(g => isNum(g.s1) && isNum(g.s2)).forEach((g, i) => {
           const num = i === 0 && linked ? numOf(linked) : ++max;
-          rows.push({ key: `d${d}:p${pi++}`, num, cat: b.bucketName || '', t1: names(m.a), t2: names(m.b), a: g.s1, b: g.s2 });
+          rows.push({ key: `d${d}:${b.bucket || b.bucketName}:${k}:${i}`, num, cat: b.bucketName || '', t1: names(m.a), t2: names(m.b), a: g.s1, b: g.s2 });
         });
       }
     }
@@ -83,9 +89,19 @@ export const DEFAULT_SETTINGS = {
 export function parseSettings(text) {
   let o;
   try { o = JSON.parse(text); } catch { o = null; }
-  if (!o || typeof o !== 'object' || !Array.isArray(o.umpires) || !Array.isArray(o.committee)) throw new Error('Not a results settings file');
-  const d = structuredClone(DEFAULT_SETTINGS);
-  for (const k of Object.keys(d)) if (k in o && typeof o[k] === typeof d[k]) d[k] = o[k];
-  return d;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const bad = () => { throw new Error('Not a results settings file'); };
+  if (!obj(o) || !Array.isArray(o.umpires) || !Array.isArray(o.committee)) bad();
+  for (const k of ['cats', 'assigned']) if (k in o && !obj(o[k])) bad();
+  const str = v => v == null ? '' : String(v);
+  const pair = p => [str(Array.isArray(p) ? p[0] : ''), str(Array.isArray(p) ? p[1] : '')];
+  return {
+    title: str(o.title), subtitle: str(o.subtitle),
+    committee: o.committee.filter(obj).map(c => ({ name: str(c.name), role: str(c.role) })),
+    cats: Object.fromEntries(Object.entries(o.cats || {}).map(([k, v]) => [k, str(v)])),
+    umpires: o.umpires.filter(obj).map(u => ({ name: str(u.name), pairs: [pair((u.pairs || [])[0]), pair((u.pairs || [])[1])] })),
+    assigned: Object.fromEntries(Object.entries(o.assigned || {}).filter(([, v]) => obj(v)).map(([k, v]) =>
+      [k, v.flag ? { flag: true } : { umpire: str(v.umpire), judges: Array.isArray(v.judges) ? v.judges.map(str) : [] }])),
+  };
 }
 export const catName = (settings, code) => String((settings.cats || {})[code] || '').trim() || code;

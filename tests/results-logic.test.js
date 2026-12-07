@@ -60,4 +60,23 @@ assert.equal(catName({ cats: { 'Legends Men': ' Legends Mens Doubles (45 and abo
 assert.equal(catName({ cats: {} }, 'HI MX'), 'HI MX');
 assert.equal(catName({ cats: { 'HI MX': '  ' } }, 'HI MX'), 'HI MX');
 
+/* ---- Final review fixes ---- */
+// playoff row keys are the game's identity, not its position: a new game in bucket A must not move bucket B's key
+const po = (aGames) => ({ st: { games: {} }, bd: { playoffs: [
+  { bucketName: 'A', matches: { '0-0': { a: ['P1'], b: ['P2'], games: aGames } } },
+  { bucketName: 'B', matches: { '0-0': { a: ['P3'], b: ['P4'], games: [{ s1: 11, s2: 3 }] } } }] } });
+const k1 = buildRows([po([{ s1: 11, s2: 5 }])]).find(r => r.cat === 'B').key;
+const k2 = buildRows([po([{ s1: 11, s2: 5 }, { s1: 3, s2: 11 }])]).find(r => r.cat === 'B').key;
+assert.equal(k1, k2);
+// stored officials that now clash (names edited after the draw) are found
+const { clashingKeys } = L;
+assert.deepEqual(clashingKeys([{ key: 'a', players: ['Jelson Masongsong'] }, { key: 'b', players: ['Ton Quinton'] }],
+  { a: { umpire: 'Jon Jelson Masongsong', judges: ['X Yyyy', 'Z Wwww'] }, b: { umpire: 'Jedro Vasques', judges: ['Kione Caranay', 'Angelo Maslian'] } }), ['a']);
+// import: broken insides are rejected or normalised, never saved half-broken
+assert.throws(() => parseSettings(JSON.stringify({ umpires: [], committee: [], assigned: null })), /Not a results settings file/);
+assert.throws(() => parseSettings(JSON.stringify({ umpires: [], committee: [], cats: [] })), /Not a results settings file/);
+const N = parseSettings(JSON.stringify({ umpires: [{ name: 5 }, null], committee: [null, { name: 'A' }] }));
+assert.deepEqual(N.umpires, [{ name: '5', pairs: [['', ''], ['', '']] }]);
+assert.deepEqual(N.committee, [{ name: 'A', role: '' }]);
+
 console.log('results-logic: ok');
