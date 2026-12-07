@@ -38,3 +38,36 @@ export function assignOfficials(rows, umpires, rand = Math.random) {
   }
   return out;
 }
+
+/* ---- rows: every finished game, scheduled ones and playoff games (one row per game of a series) ---- */
+export const numOf = no => parseInt(String(no ?? '').replace(/\D/g, ''), 10) || 0;
+const names = v => Array.isArray(v) ? v.map(String) : v === 'BYE' ? ['BYE'] : [];
+const isNum = v => typeof v === 'number' && isFinite(v);
+
+/* days: [{ sch, st, bd }] as read from pklmng-public-schedules / -status / -board */
+export function buildRows(days) {
+  const out = [];
+  (days || []).forEach((x, d) => {
+    if (!x) return;
+    const st = (x.st && x.st.games) || {}, rows = [];
+    for (const g of (x.sch && x.sch.games) || []) {
+      const e = st[g.no];
+      if (!e || e.s !== 'done' || !isNum(e.a) || !isNum(e.b)) continue;
+      rows.push({ key: `d${d}:${g.no}`, num: numOf(g.no), cat: g.cat || '', t1: names(g.t1), t2: names(g.t2), a: e.a, b: e.b });
+    }
+    // playoff games: the status entry linked by the queue doc id q gives the game number; the rest are numbered after
+    let max = Math.max(0, ...Object.keys(st).map(numOf)), pi = 0;
+    for (const b of (x.bd && x.bd.playoffs) || []) {
+      const keys = Object.keys(b.matches || {}).sort((p, q) => (p === '3rd') - (q === '3rd') || p.localeCompare(q, undefined, { numeric: true }));
+      for (const k of keys) {
+        const m = b.matches[k], linked = m.q && Object.keys(st).find(no => st[no].q === m.q);
+        (m.games || []).filter(g => isNum(g.s1) && isNum(g.s2)).forEach((g, i) => {
+          const num = i === 0 && linked ? numOf(linked) : ++max;
+          rows.push({ key: `d${d}:p${pi++}`, num, cat: b.bucketName || '', t1: names(m.a), t2: names(m.b), a: g.s1, b: g.s2 });
+        });
+      }
+    }
+    rows.sort((p, q) => p.num - q.num).forEach(r => out.push({ ...r, players: [...r.t1, ...r.t2] }));
+  });
+  return out;
+}

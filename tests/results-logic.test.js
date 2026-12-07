@@ -26,4 +26,25 @@ assert.deepEqual(assignOfficials(rows, []), Object.fromEntries(rows.map(r => [r.
 const A2 = assignOfficials([{ key: 'y', players: ['A B'] }], [{ name: 'Keen Miel Hardin', pairs: [['Kione Caranay', ''], ['Angelo Maslian', 'Mary Angel Rodil']] }]);
 assert.deepEqual(A2.y.judges, ['Angelo Maslian', 'Mary Angel Rodil']);
 
+/* ---- Task 2: rows from published data ---- */
+const { buildRows, numOf } = L;
+assert.equal(numOf('M-093'), 93);
+assert.equal(numOf('M1'), 1);
+const day0 = {
+  sch: { games: [
+    { no: 'M-001', cat: 'NOV MX', t1: ['A', 'B'], t2: ['C', 'D'] },
+    { no: 'M-002', cat: 'NOV MX', t1: ['E', 'F'], t2: ['G', 'H'] },
+    { no: 'M-003', cat: 'LI MX', t1: ['BYE'], t2: ['I', 'J'] },
+  ] },
+  st: { games: { 'M-001': { s: 'done', a: 7, b: 11 }, 'M-002': { s: 'playing' }, 'M-003': { s: 'done', a: 11, b: 0 }, 'M-095': { s: 'done', q: 'qx', a: 4, b: 11 } } },
+  bd: { playoffs: [{ bucketName: 'HI MX', matches: { '0-0': { a: ['A1', 'A2'], b: ['B1', 'B2'], q: 'qx', games: [{ s1: 11, s2: 9 }, { s1: 4, s2: 11 }] } } }] },
+};
+const R = buildRows([day0, { sch: { games: [{ no: 'M-001', cat: 'NOV MX', t1: ['K'], t2: ['L'] }] }, st: { games: { 'M-001': { s: 'done', a: 11, b: 2 } } } }]);
+assert.deepEqual(R.map(r => r.num), [1, 3, 95, 96, 1]);
+assert.deepEqual(R.slice(2, 4).map(r => [r.cat, r.a, r.b]), [['HI MX', 11, 9], ['HI MX', 4, 11]]);
+assert.deepEqual(R[2].t1, ['A1', 'A2']);
+assert.deepEqual(R[0].players, ['A', 'B', 'C', 'D']);
+assert.equal(new Set(R.map(r => r.key)).size, R.length);       // keys unique across days
+assert.deepEqual(buildRows([{}, null]), []);                     // a day with nothing loaded
+
 console.log('results-logic: ok');
