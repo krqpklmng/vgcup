@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results Sheet · VG Cup 2026</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="atmos-icon.svg">
+<!--
+  Printable results sheet of every finished game (A4 landscape). Reads the same public ATMOS docs as index.html
+  (config.js + firestore-rest.js), writes nothing. Settings and the random officials live in this browser
+  (localStorage), Export/Import moves them to another computer. Logic + tests: results-logic.js, tests/.
+-->
+<style>
+  :root { --ink:#111; --mute:#5b6168; --rule:#c9cdd2; --soft:#f3f4f5; --brand:#1f6b3a; --warn:#b42318; --warnbg:#fdecea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e8ea; color: var(--ink); font: 13px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .app { display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+  aside { background: #fff; border-right: 1px solid var(--rule); padding: 16px; overflow: auto; height: 100vh; position: sticky; top: 0; }
+  aside h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 22px 0 8px; }
+  aside h2:first-child { margin-top: 0; }
+  label { display: block; font-size: 12px; color: var(--mute); margin: 8px 0 3px; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; font: inherit; min-width: 0; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .line { display: grid; grid-template-columns: 1fr 110px 30px; gap: 6px; margin-bottom: 6px; }
+  .cat { display: grid; grid-template-columns: 120px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .cat code { font-size: 12px; background: var(--soft); padding: 5px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+  .ump { border: 1px solid var(--rule); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  .ump .top { display: grid; grid-template-columns: 1fr 30px; gap: 6px; }
+  .ump .pair { display: grid; grid-template-columns: 48px 1fr 1fr; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--mute); }
+  button { font: inherit; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--rule); background: #fff; cursor: pointer; }
+  button.x { padding: 0; color: var(--mute); }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .note { font-size: 12px; color: var(--mute); margin-top: 8px; }
+  .warn { color: var(--warn); font-weight: 600; }
+  main { padding: 24px; overflow: auto; }
+  .page { width: 297mm; min-height: 210mm; margin: 0 auto; background: #fff; padding: 10mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+  .msg { text-align: center; color: var(--mute); padding: 60px 20px; }
+  .msg b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  th.hd { background: none; color: var(--ink); text-transform: none; letter-spacing: 0; padding: 0 0 6px; font-weight: 400; }
+  .hdi { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+  .hdi h1 { margin: 0; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; }
+  .hdi .sub { color: var(--mute); font-size: 11px; margin-top: 2px; }
+  .hdi .doc { text-align: right; font-size: 11px; color: var(--mute); }
+  .hdi .doc b { display: block; color: var(--ink); font-size: 13px; letter-spacing: .08em; }
+  th.col { background: var(--ink); color: #fff; font-weight: 600; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; padding: 5px 4px; text-align: left; }
+  th.c { text-align: center; }
+  td { border-bottom: 1px solid var(--rule); padding: 4px; vertical-align: middle; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  tr { break-inside: avoid; }
+  td.no { text-align: center; font-weight: 600; width: 34px; }
+  td.catc { width: 150px; color: #333; }
+  td.team { width: 140px; }
+  td.sc { text-align: center; width: 30px; font-size: 12px; color: var(--mute); }
+  td.w { color: var(--ink); font-weight: 700; }
+  td.team.w { font-weight: 600; }
+  td.off { width: 130px; }
+  td.lj { width: 130px; }
+  td.sig { width: 80px; }
+  tr.day td { background: var(--soft) !important; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 10px; padding: 5px 4px; }
+  tr.flag td { background: var(--warnbg) !important; }
+  tr.flag td.off { color: var(--warn); font-weight: 600; }
+  .legend { font-size: 10px; color: var(--mute); margin-top: 6px; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; break-inside: avoid; }
+  .cert { display: flex; gap: 48px; align-items: flex-end; flex-wrap: wrap; }
+  .cert .lbl { font-size: 11px; color: var(--mute); align-self: flex-start; }
+  .sigbox { width: 190px; text-align: center; font-size: 11px; }
+  .sigbox .ln { border-top: 1px solid var(--ink); padding-top: 3px; font-weight: 600; margin-top: 30px; min-height: 18px; }
+  .sigbox small { color: var(--mute); }
+  .meta { font-size: 9.5px; color: var(--mute); text-align: right; }
+  @media (max-width: 900px) { .app { display: block; } aside { height: auto; position: static; } main { padding: 12px; } }
+  @page { size: A4 landscape; margin: 10mm 10mm 12mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9px "Segoe UI", sans-serif; color: #5b6168; } }
+  @media print {
+    body { background: #fff; }
+    .app { display: block; }
+    aside { display: none; }
+    main { padding: 0; overflow: visible; }
+    .page { width: auto; min-height: 0; box-shadow: none; margin: 0; padding: 0; }
+    tr.flag td { background: none !important; }
+    tr.flag td.off { color: var(--ink); font-weight: 400; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="Results settings">
+    <h2>Results settings</h2>
+    <label for="sTitle">Event title</label>
+    <input id="sTitle" data-k="title">
+    <label for="sSub">Subtitle (venue, dates)</label>
+    <input id="sSub" data-k="subtitle">
+
+    <h2>Certified by</h2>
+    <div id="committee"></div>
+    <button id="addCom">+ Add committee member</button>
+
+    <h2>Category names</h2>
+    <div id="cats"></div>
+    <div class="note">Blank = the ATMOS short name is printed.</div>
+
+    <h2>Umpires &amp; line judge pairs</h2>
+    <div id="umps"></div>
+    <button id="addUmp">+ Add umpire</button>
+
+    <h2>Officials &amp; print</h2>
+    <div class="btns">
+      <button class="primary" id="assign">Randomly assign officials</button>
+      <button id="print">Print / Save PDF</button>
+    </div>
+    <div class="note" id="status" role="status"></div>
+    <div class="btns">
+      <button id="export">Export settings</button>
+      <button id="import">Import settings</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="note">Settings are saved in this browser only. Use Export / Import to move them to another computer.</div>
+  </aside>
+  <main><section class="page" id="sheet"><div class="msg"><b>Loading results…</b></div></section></main>
+</div>
+<script type="module">
+import { assignOfficials, buildRows, parseSettings, catName, DEFAULT_SETTINGS } from './results-logic.js';
+const REST = await import('./firestore-rest.js');
+const CFG = await import('./config.js').then(m => m.default || {}, () => ({}));
+
+const COLL = { ev: 'pklmng-event-pages', sch: 'pklmng-public-schedules', st: 'pklmng-public-status', bd: 'pklmng-public-board' };
+let KEY = 'vgcup-results-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const qs = new URLSearchParams(location.search);
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+
+/* ---- settings ---- */
+let S;
+const loadSettings = () => { try { S = parseSettings(localStorage.getItem(KEY) || ''); } catch { S = structuredClone(DEFAULT_SETTINGS); } };
+loadSettings();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn(e); } };
+
+/* ---- data (same reads as index.html) ---- */
+let EV = { setup: {}, days: [] }, ROWS = [], CODES = [], demo = false;
+
+async function load() {
+  if (qs.has('demo')) return useDemo();
+  const instances = Object.fromEntries(Object.entries(CFG.firebase || {}).filter(([, v]) => v && v.projectId && v.apiKey));
+  if (!Object.keys(instances).length) return LOCAL ? useDemo() : fail('Not set up yet', 'The ATMOS Firebase settings are missing (config.js).');
+  const slug = REST.slugify(String(qs.get('e') || CFG.event || 'vgcup2026').replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop());
+  const res = await Promise.all(Object.entries(instances).map(([name, inst]) =>
+    REST.getDocRest(inst, `${COLL.ev}/${encodeURIComponent(slug)}`).then(data => data && { name, inst, data }, err => { console.warn(err); return { name, error: true }; })));
+  const found = res.filter(r => r && !r.error);
+  if (!found.length) return res.some(r => r && r.error) ? fail('Can’t load the event', 'Check your connection and reload the page.') : fail('No event found', `Nothing is published for “${slug}” yet.`);
+  EV.setup = REST.newest(found).data.setup || {};
+  EV.days = REST.mergeDays(found).map(d => ({ ...d, inst: instances[d.instance] })).filter(d => d.inst && d.sessionId);
+  if (!EV.days.length) return fail('No results yet', 'Results appear here once the event days are published in ATMOS.');
+  const data = await Promise.all(EV.days.map(async d => {
+    const x = {}, id = encodeURIComponent(d.sessionId);
+    await Promise.all(['sch', 'st', 'bd'].map(p => REST.getDocRest(d.inst, `${COLL[p]}/${id}`).then(v => { x[p] = v; }, e => console.warn(e))));
+    return x;
+  }));
+  ready(data);
+}
+
+function ready(data) {
+  ROWS = buildRows(data);
+  CODES = [...new Set(ROWS.map(r => r.cat).filter(Boolean))].sort();
+  renderSettings(); render();
+}
+function fail(title, text) { $('#sheet').innerHTML = `<div class="msg"><b>${esc(title)}</b>${esc(text)}</div>`; renderSettings(); }
+
+const setupTitle = () => EV.setup.publicTitle || EV.setup.eventName || '';
+
+/* ---- settings panel ---- */
+function renderSettings() {
+  $('#sTitle').value = S.title; $('#sTitle').placeholder = setupTitle() || 'Event title';
+  $('#sSub').value = S.subtitle;
+  $('#committee').innerHTML = S.committee.map((c, i) => `<div class="line">
+    <input aria-label="Committee member ${i + 1} name" data-com="${i}" data-f="name" value="${esc(c.name)}" placeholder="Name">
+    <input aria-label="Committee member ${i + 1} position" data-com="${i}" data-f="role" value="${esc(c.role)}" placeholder="Position">
+    <button class="x" data-del-com="${i}" aria-label="Remove committee member ${i + 1}">✕</button></div>`).join('');
+  $('#cats').innerHTML = CODES.length ? CODES.map(c => `<div class="cat"><code>${esc(c)}</code>
+    <input aria-label="Printed name for ${esc(c)}" data-cat="${esc(c)}" value="${esc(S.cats[c] || '')}" placeholder="${esc(c)}"></div>`).join('')
+    : '<div class="note">Categories appear here once games are finished.</div>';
+  $('#umps').innerHTML = S.umpires.map((u, i) => `<div class="ump">
+    <div class="top"><input aria-label="Umpire ${i + 1} name" data-ump="${i}" value="${esc(u.name)}" placeholder="Umpire name">
+    <button class="x" data-del-ump="${i}" aria-label="Remove umpire ${i + 1}">✕</button></div>
+    ${[0, 1].map(p => `<div class="pair">Pair ${p + 1}${[0, 1].map(j => `<input aria-label="Umpire ${i + 1} pair ${p + 1} line judge ${j + 1}" data-ump="${i}" data-p="${p}" data-j="${j}" value="${esc(u.pairs[p][j])}" placeholder="Line judge">`).join('')}</div>`).join('')}
+  </div>`).join('') || '<div class="note">No umpires yet.</div>';
+}
+
+document.querySelector('aside').addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.k) S[d.k] = t.value;
+  else if (d.com) S.committee[d.com][d.f] = t.value;
+  else if (d.cat) S.cats[d.cat] = t.value;
+  else if (d.ump && d.p) S.umpires[d.ump].pairs[d.p][d.j] = t.value;
+  else if (d.ump) S.umpires[d.ump].name = t.value;
+  else return;
+  save(); render();
+});
+document.querySelector('aside').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'addCom') S.committee.push({ name: '', role: 'Committee' });
+  else if (d.delCom) S.committee.splice(d.delCom, 1);
+  else if (b.id === 'addUmp') S.umpires.push({ name: '', pairs: [['', ''], ['', '']] });
+  else if (d.delUmp) { if (!confirm(`Remove umpire ${S.umpires[d.delUmp].name || d.delUmp * 1 + 1}?`)) return; S.umpires.splice(d.delUmp, 1); }
+  else if (b.id === 'assign') return assign();
+  else if (b.id === 'print') return print();
+  else if (b.id === 'export') return exportSettings();
+  else if (b.id === 'import') return $('#importFile').click();
+  else return;
+  save(); renderSettings(); render();
+});
+
+function assign() {
+  const ready = S.umpires.filter(u => u.name.trim() && u.pairs.some(p => p.every(n => n.trim())));
+  if (!ready.length) return status('Add at least one umpire with a full line judge pair first.', true);
+  if (!ROWS.length) return status('There are no finished games to assign.', true);
+  if (Object.keys(S.assigned).length && !confirm('Replace the current officials with a new random draw?')) return;
+  S.assigned = assignOfficials(ROWS, S.umpires);
+  save(); render();
+}
+function exportSettings() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+  a.download = 'vgcup-results-settings.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { S = parseSettings(await f.text()); save(); renderSettings(); render(); status('Settings imported.'); }
+  catch (err) { alert(`${err.message}. Your settings were not changed.`); }
+});
+
+/* ---- sheet ---- */
+let msg = null;
+function status(text, bad) { msg = { text, bad }; showStatus(); }
+function showStatus() {
+  const n = ROWS.length, a = ROWS.filter(r => S.assigned[r.key]).length, flags = ROWS.filter(r => S.assigned[r.key]?.flag).length;
+  const base = !n ? '' : !a ? 'Officials not assigned yet.' : flags ? `<span class="warn">${flags} game(s) have no official without a name clash (red). Fill them in by hand or change the umpires.</span>`
+    : a < n ? `<span class="warn">${n - a} new game(s) have no officials. Press “Randomly assign officials” again.</span>` : `All ${n} games have officials. No official shares a name with a player in their game.`;
+  $('#status').innerHTML = msg ? `<span class="${msg.bad ? 'warn' : ''}">${esc(msg.text)}</span>` : base;
+  msg = null;
+}
+const fmtDay = d => d && d.date ? new Date(d.date + 'T00:00').toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+const team = (t, w) => `<td class="team ${w ? 'w' : ''}">${t.map(n => `<div>${esc(n)}</div>`).join('')}</td>`;
+
+function render() {
+  showStatus();
+  if (!ROWS.length && !EV.days.length && !demo) return;
+  const title = S.title.trim() || setupTitle() || 'Event title', sub = S.subtitle.trim() || EV.setup.venue || '';
+  const multi = new Set(ROWS.map(r => r.key.split(':')[0])).size > 1;
+  let lastDay = null, body = '';
+  for (const r of ROWS) {
+    const di = r.key.split(':')[0];
+    if (multi && di !== lastDay) { lastDay = di; const i = +di.slice(1); body += `<tr class="day"><td colspan="10">Day ${i + 1}${fmtDay(EV.days[i]) ? ' · ' + esc(fmtDay(EV.days[i])) : ''}</td></tr>`; }
+    const o = S.assigned[r.key] || {}, w1 = r.a > r.b, w2 = r.b > r.a;
+    body += `<tr class="${o.flag ? 'flag' : ''}"><td class="no">${r.num || ''}</td><td class="catc">${esc(catName(S, r.cat))}</td>
+      ${team(r.t1, w1)}<td class="sc ${w1 ? 'w' : ''}">${r.a}</td><td class="sc ${w2 ? 'w' : ''}">${r.b}</td>${team(r.t2, w2)}
+      <td class="off">${o.flag ? 'No match' : esc(o.umpire || '')}</td><td class="sig"></td>
+      <td class="lj">${(o.judges || []).map(n => `<div>${esc(n)}</div>`).join('')}</td><td class="sig"></td></tr>`;
+  }
+  const gen = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+  const com = S.committee.filter(c => c.name.trim() || c.role.trim());
+  $('#sheet').innerHTML = `<table>
+    <thead>
+      <tr><th class="hd" colspan="10"><div class="hdi"><div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div>
+        <div class="doc"><b>OFFICIAL RESULTS SHEET</b>${ROWS.length} games${demo ? ' · SAMPLE DATA' : ''}</div></div></th></tr>
+      <tr><th class="col c">No.</th><th class="col">Category</th><th class="col">Team 1</th><th class="col c" colspan="2">Score</th><th class="col">Team 2</th>
+        <th class="col">Umpire</th><th class="col">Signature</th><th class="col">Line judges</th><th class="col">Signature</th></tr>
+    </thead>
+    <tbody>${body || '<tr><td colspan="10" class="msg"><b>No finished games yet</b>Results appear here as games are recorded in ATMOS.</td></tr>'}</tbody>
+  </table>
+  <div class="legend">Winning team and score in bold. Best-of-3 playoff matches list one row per game.</div>
+  <div class="foot">
+    <div class="cert"><span class="lbl">Certified by:</span>${com.map(c => `<div class="sigbox"><div class="ln">${esc(c.name)}</div><small>${esc(c.role)}</small></div>`).join('')}</div>
+    <div class="meta">Generated by ATMOS · ${esc(gen)}</div>
+  </div>`;
+}
+
+/* ---- ?demo: sample games in the published shapes (names from the 2026 sheet) ---- */
+function useDemo() {
+  demo = true; KEY = 'vgcup-results-demo-v1'; loadSettings();   // sample settings never overwrite the real ones
+  const P = ['Jon Bon Alec Belmonte', 'Sherlyn Ylagan', 'Vea Janine Berberabe', 'Jan Ivan Famatiga', 'Karl Ivann Beredo', 'Karl J Beredo', 'Gemma Carriaga', 'Donald Jude Joya',
+    'Lejan Leo Balazon', 'John Aerol Jabat', 'Janssen Edward Badillo', 'Vlademier Casilla', 'Jelson Masongsong', 'Dewfall Abas', 'Bernie Apacible', 'Carmelo Pena', 'Medonito Magaling', 'Arnel Vega'];
+  const cats = ['Novice MX', 'Low Int MX', 'High Int MX'];
+  const day = (d, n0) => {
+    const games = [], st = {};
+    for (let k = 0; k < 14; k++) {
+      const c = k % 3, base = c * 6, no = `M-${String(n0 + k).padStart(3, '0')}`, t = [0, 1, 2, 3].map(j => P[base + (j + k) % 6]);
+      games.push({ no, cat: cats[c], t1: t.slice(0, 2), t2: t.slice(2) });
+      if (d < 2 || k < 9) { const l = (k * 7 + d) % 10; st[no] = k % 2 ? { s: 'done', a: l, b: 11 } : { s: 'done', a: 11, b: l }; }
+    }
+    return { sch: { games }, st: { games: st }, bd: { playoffs: [] } };
+  };
+  const days = [day(0, 1), day(1, 15), day(2, 29)];
+  days[2].st.games['M-043'] = { s: 'done', q: 'qf', a: 9, b: 11 };
+  days[2].bd.playoffs.push({ bucketName: 'High Int MX', size: 2, matches: { '0-0': { a: ['Jelson Masongsong', 'Bernie Apacible'], b: ['Carmelo Pena', 'Arnel Vega'], q: 'qf', games: [{ s1: 11, s2: 9 }, { s1: 7, s2: 11 }, { s1: 11, s2: 8 }] } } });
+  EV = { setup: { publicTitle: "Vice Governor's Pickleball Cup 2026", venue: 'Oriental Mindoro · Dec 11–13, 2026' }, days: [{ date: '2026-12-11' }, { date: '2026-12-12' }, { date: '2026-12-13' }] };
+  if (!S.umpires.length) S.umpires = [
+    { name: 'Jon Jelson Masongsong', pairs: [['Prynce Arvex Aliens', 'Jason Kyle Andalis'], ['Anthon Sean Manalo', 'Gideoni Clarin']] },
+    { name: 'Ronaldo Delas Alas', pairs: [['Keen Miel Hardin', 'Angelo Maslian'], ['Kione Caranay', 'Mary Angel Rodil']] },
+    { name: 'Jedro Vasques', pairs: [['Anthon Sean Manalo', 'Gideoni Clarin'], ['Prynce Arvex Aliens', 'Jason Kyle Andalis']] },
+  ];
+  ready(days);
+}
+
+load().catch(e => { console.error(e); fail('Can’t load the results', 'Reload the page. If it keeps failing, check config.js.'); });
+</script>
+</body>
+</html>

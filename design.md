@@ -44,3 +44,12 @@ every 12 s while a game is playing, schedule every 3 min. About 25–30 reads a 
 
 Hosting the libraries ourselves (they load from jsDelivr), a court number for games that are not yet called (the
 scheduler only estimates times), other events (this page is VG Cup only; `/events/<other>` keeps the generic page).
+
+## Results sheet (`results.html`)
+
+Printable, certified results of every finished game (A4 landscape, browser print / Save as PDF). Reads the same docs as
+the event page (schedule + status + board, playoffs one row per game) and writes nothing. Settings (title, committee,
+category long names, umpires with two line-judge pairs) and the random officials are kept in this browser
+(localStorage `vgcup-results-v1`); Export / Import moves them to another computer. Officials never share a name word
+(4+ letters, or a one-letter typo) with a player in their game. `?demo` shows sample data with separate settings.
+Logic: `results-logic.js`, tests: `node tests/results-logic.test.js`. Design: `docs/superpowers/specs/2026-12-08-results-sheet-design.md`.
