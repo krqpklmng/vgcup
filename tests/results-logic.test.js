@@ -47,4 +47,17 @@ assert.deepEqual(R[0].players, ['A', 'B', 'C', 'D']);
 assert.equal(new Set(R.map(r => r.key)).size, R.length);       // keys unique across days
 assert.deepEqual(buildRows([{}, null]), []);                     // a day with nothing loaded
 
+/* ---- Task 3: settings ---- */
+const { parseSettings, catName, DEFAULT_SETTINGS } = L;
+assert.throws(() => parseSettings('{'), /Not a results settings file/);
+assert.throws(() => parseSettings('{"a":1}'), /Not a results settings file/);
+assert.throws(() => parseSettings('null'), /Not a results settings file/);
+const P = parseSettings(JSON.stringify({ umpires: [], committee: [] }));
+assert.deepEqual(P.cats, {});
+assert.equal(P.title, '');
+assert.deepEqual(Object.keys(P).sort(), Object.keys(DEFAULT_SETTINGS).sort());
+assert.equal(catName({ cats: { 'Legends Men': ' Legends Mens Doubles (45 and above) ' } }, 'Legends Men'), 'Legends Mens Doubles (45 and above)');
+assert.equal(catName({ cats: {} }, 'HI MX'), 'HI MX');
+assert.equal(catName({ cats: { 'HI MX': '  ' } }, 'HI MX'), 'HI MX');
+
 console.log('results-logic: ok');

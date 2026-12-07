@@ -71,3 +71,21 @@ export function buildRows(days) {
   });
   return out;
 }
+
+/* ---- settings (kept in localStorage, moved between computers with Export/Import) ---- */
+export const DEFAULT_SETTINGS = {
+  title: '', subtitle: '',
+  committee: [{ name: '', role: 'Committee' }, { name: '', role: 'Committee' }],
+  cats: {},          // ATMOS short code -> printed long name
+  umpires: [],       // [{ name, pairs: [[a, b], [c, d]] }]
+  assigned: {},      // row key -> { umpire, judges } | { flag: true }
+};
+export function parseSettings(text) {
+  let o;
+  try { o = JSON.parse(text); } catch { o = null; }
+  if (!o || typeof o !== 'object' || !Array.isArray(o.umpires) || !Array.isArray(o.committee)) throw new Error('Not a results settings file');
+  const d = structuredClone(DEFAULT_SETTINGS);
+  for (const k of Object.keys(d)) if (k in o && typeof o[k] === typeof d[k]) d[k] = o[k];
+  return d;
+}
+export const catName = (settings, code) => String((settings.cats || {})[code] || '').trim() || code;
