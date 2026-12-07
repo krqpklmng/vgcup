@@ -10,6 +10,6 @@ export default {
      Days on more than one instance: add one line per instance, e.g. atmos2: { projectId: '…', apiKey: '…' }.
      Left empty, the page shows sample data on your computer, and "not set up yet" once published. */
   firebase: {
-    atmos1: { projectId: '', apiKey: '' },
+    atmos1: { projectId: 'atmos1-de74a', apiKey: 'AIzaSyCupkYOlxAvsJ4ZihmP4WxJ_zLVYbRdqZ0' },
   },
 };
