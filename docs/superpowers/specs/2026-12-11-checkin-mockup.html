@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VG Cup 2026 | Registration and Checkin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<!-- Throwaway mockup: invented names, nothing is saved, no Firestore. Group and size totals match the registration file. -->
+<style>
+:root{--bg:#F4F3EC;--paper:#fff;--ink:#0F2219;--ink-2:#33463C;--muted:#5F6F66;--line:#E2E3D8;--line-2:#D0D4C6;
+  --green:#0A4630;--green-2:#127A4E;--tint:#E4EFE6;--ball:#D7F04A;--red:#A0463A;--redbg:#F7E9E5;
+  --display:"Big Shoulders Display",Impact,sans-serif;--body:"Figtree",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.mock{background:var(--ball);font-size:13px;font-weight:600;text-align:center;padding:6px 16px}
+header{background:var(--green);color:#fff}
+header .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+h1{font:800 26px/1 var(--display);margin:0;margin-right:auto}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#fff;font-weight:600;padding:0 16px;min-height:44px;border-radius:8px}
+nav button[aria-current=page]{background:#fff;color:var(--green)}
+nav button:focus-visible{outline-color:var(--ball)}
+.who{font-size:13px;opacity:.85}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 12px;border-bottom:1px solid var(--line-2)}
+.counts{display:flex;gap:24px;margin-bottom:12px;color:var(--ink-2);flex-wrap:wrap}
+.counts b{font:800 28px/1 var(--display);color:var(--ink);margin-right:4px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input,select{width:100%;min-height:48px;padding:0 12px;background:var(--paper);border:1px solid var(--line-2);border-radius:8px}
+#q{font-size:20px;min-height:56px}
+.filters{display:grid;grid-template-columns:3fr 1fr;gap:12px}
+.pick{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pick button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line-2);background:var(--paper);font-weight:600;white-space:nowrap;flex:none}
+.pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#days{gap:0}
+#days button{border-radius:0;margin-left:-1px}
+#days button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+#days button:last-child{border-radius:0 8px 8px 0}
+.row{display:grid;grid-template-columns:1fr 92px 300px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.name{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--muted)}
+.ok{color:var(--green-2);font-weight:600}
+.bad{color:var(--red);font-weight:600}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.btn{min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line-2);background:var(--paper);font-weight:600;white-space:nowrap}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.btn.go:hover{background:var(--green-2)}
+.btn.link{border-color:transparent;background:none;color:var(--ink-2);text-decoration:underline}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+h2{font:800 26px/1.1 var(--display);margin:32px 0 12px}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:24px}
+.big b{font:800 88px/.9 var(--display)}
+.big span{font-size:20px;color:var(--ink-2)}
+.cat{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:8px 0}
+.cat:hover .cn{text-decoration:underline}
+.cn{font-weight:600}
+.track{height:12px;background:var(--line-2);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--green-2)}
+.num{text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;color:var(--muted);font-weight:600}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line-2);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.left{font:800 24px/1 var(--display)}
+tfoot td{font-weight:700;border-bottom:0}
+.stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.add{display:grid;grid-template-columns:1fr 1fr 1fr 110px auto;gap:12px;align-items:end}
+.hint{color:var(--muted);font-size:14px;max-width:65ch;margin:8px 0 12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast button{background:none;border:0;color:var(--ball);font-weight:700;min-height:44px;padding:0 12px}
+main{padding-bottom:96px}
+@media(max-width:760px){
+  .counts{gap:14px;font-size:13px;flex-wrap:nowrap} .counts b{font-size:22px}
+  .who{display:none} nav{width:100%} nav button{flex:1;padding:0 8px}
+  .filters{grid-template-columns:1fr 132px} #q{font-size:17px;min-height:48px}
+  #days{flex-wrap:nowrap} #days button{flex:1;padding:0 4px}
+  #chips{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px 0;padding:4px 16px}
+  .row{grid-template-columns:1fr 92px;gap:8px 12px} .acts{grid-column:1/-1;justify-content:stretch} .acts .go{flex:1}
+  .cat{grid-template-columns:1fr auto;gap:6px 12px} .track{grid-column:1/-1;grid-row:2}
+  .add{grid-template-columns:1fr 1fr} .big b{font-size:72px}
+}
+</style>
+</head>
+<body>
+<div class="mock">Mockup only. Names and stock are samples, and nothing is saved.</div>
+<header><div class="wrap">
+  <h1>VG Cup 2026 | Registration and Checkin</h1>
+  <nav aria-label="Pages">
+    <button data-tab="checkin" aria-current="page">Check-in</button>
+    <button data-tab="dash">Dashboard</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <span class="who">Signed in: checkin</span>
+</div></header>
+
+<main class="wrap">
+  <section id="checkin">
+    <div class="top">
+      <div class="counts" id="counts"></div>
+      <div class="filters">
+        <div><label for="q">Player name</label><input id="q" type="search" autocomplete="off" placeholder="Surname or first name"></div>
+        <div><label for="fState">Show</label><select id="fState">
+          <option value="todo">Not checked in</option><option value="noshirt">No shirt yet</option><option value="done">Checked in</option><option value="all" selected>Everyone</option></select></div>
+      </div>
+      <div id="picks"><div class="pick" id="days" role="group" aria-label="Game day"></div>
+      <div class="pick" id="chips" role="group" aria-label="Category"></div></div>
+      <div class="sub" id="allnote" style="margin-top:12px" hidden>Searching everyone, all days.</div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="dash" hidden></section>
+
+  <section id="settings" hidden>
+    <h2>Shirt stock</h2>
+    <p class="hint">Type how many shirts you received per size. Shirts left goes down each time one is given.</p>
+    <div class="stock" id="stock"></div>
+    <h2>Player list</h2>
+    <p class="hint">Upload the registration Excel file. Only name, category and shirt size are saved. Uploading again adds new people and keeps every check-in.</p>
+    <button class="btn" id="upload">Upload Excel file</button>
+    <h2>Add a person</h2>
+    <p class="hint">For umpires, line judges, VG staff and late players.</p>
+    <form class="add" id="add">
+      <div><label for="aLast">Surname</label><input id="aLast" autocomplete="off"></div>
+      <div><label for="aFirst">First name</label><input id="aFirst" required autocomplete="off"></div>
+      <div><label for="aCat">Group</label><select id="aCat"></select></div>
+      <div><label for="aSize">Shirt size</label><select id="aSize"></select></div>
+      <button class="btn go">Add person</button>
+    </form>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GROUPS = [   // [name, game day, players]
+  ["Low Int Men · Pool A",1,32],["Low Int Women · Pool A",1,16],["High Int Men · Pool A",1,20],
+  ["Low Int Men · Pool B",2,32],["Low Int Women · Pool B",2,18],["High Int Men · Pool B",2,24],["High Int Women",2,18],["Advanced Men",2,24],["Legends Women",2,14]];
+const DAY = Object.fromEntries(GROUPS), CATS = GROUPS.map(g => g[0]);
+let day = 1, cat = '';   // day: 1, 2, 'staff', 'all'
+const STAFF = ['Committee','Umpire','Line judge','VG staff'];
+const NEED = {XS:2,S:34,M:53,L:57,XL:31,'2XL':24,'3XL':0,'6XL':2}, SIZES = Object.keys(NEED);
+const stock = {...NEED, '2XL':20, '6XL':0};   // sample shortage, so the warnings are visible
+const LAST = 'Abad,Bautista,Castillo,Domingo,Espino,Francisco,Garcia,Hidalgo,Ignacio,Javier,Katigbak,Lopez,Mercado,Navarro,Ocampo,Pascual,Quizon,Ramos,Salazar,Tolentino,Umali,Valdez,Yap'.split(',');
+const W = 'Ana,Bea,Carla,Diana,Elena,Fe,Grace,Hazel,Iris,Joy,Karen,Liza,Mia,Nina,Olive,Paula,Rina'.split(',');
+const M = 'Alvin,Ben,Carlo,Dennis,Edwin,Felix,Gino,Harold,Ivan,Jomar,Kevin,Leo,Marco,Noel,Oscar,Paolo,Rico'.split(',');
+const sizes = SIZES.flatMap(s => Array(NEED[s]).fill(s));
+const people = [];
+for (const [cat, , n] of GROUPS) for (let k = 0; k < n; k++) {
+  const i = people.length, F = cat.includes('Women') ? W : M;
+  people.push({ last: LAST[i % 23], first: F[(i * 5 + Math.floor(i / 23)) % 17], cat });
+}
+for (let k = 1; k <= 5; k++) people.push({ last: 'Member ' + k, first: 'Sample', cat: 'Committee' });
+people.forEach((p, i) => {
+  p.id = i; p.size = sizes[i * 89 % 203]; p.in = p.shirt = '';
+  if (i % 3 === 1 && DAY[p.cat] === 1) { p.in = `8:${String(10 + i % 45)} AM`; if (i % 4 && stock[p.size]) p.shirt = p.in; }
+});
+function isPlayer(p) { return !STAFF.includes(p.cat); }
+const given = s => people.filter(p => p.shirt && p.size === s).length;
+const left = s => stock[s] - given(s);
+const sum = f => SIZES.reduce((t, s) => t + f(s), 0);
+const now = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const full = p => [p.last, p.first].filter(Boolean).join(', ');
+
+function row(p) {
+  const out = left(p.size) <= 0, player = isPlayer(p), b = (a, t, c = '') => `<button class="btn ${c}" data-a="${a}" data-id="${p.id}">${t}</button>`;
+  const st = [];
+  if (p.in) st.push(`<span class="ok">Checked in ${p.in}</span>`);
+  if (p.shirt) st.push(`<span class="ok">Shirt given</span>`);
+  else if (out) st.push(`<span class="bad">No ${p.size} left</span>`);
+  let acts;
+  if (player && !p.in) acts = out ? b('in', 'Check in only', 'go') : b('in', 'Check in only') + b('both', 'Check in + shirt', 'go');
+  else if (!p.shirt) acts = (p.in ? b('undo', 'Undo', 'link') : '') + (out ? '' : b('shirt', 'Give shirt', 'go'));
+  else acts = b('undo', 'Undo', 'link');
+  return `<div class="row"><div><div class="name">${esc(full(p))}</div><div class="sub">${[(DAY[p.cat] ? `Day ${DAY[p.cat]} · ` : '') + esc(p.cat), ...st].join(' · ')}</div></div>
+    <select data-size="${p.id}" aria-label="Shirt size of ${esc(full(p))}" ${p.shirt ? 'disabled' : ''}>${SIZES.map(s => `<option${s === p.size ? ' selected' : ''}>${s}</option>`).join('')}</select>
+    <div class="acts">${acts}</div></div>`;
+}
+const inDay = p => day === 'all' || (day === 'staff' ? !isPlayer(p) : DAY[p.cat] === day);
+const btn = (k, v, label, on) => `<button data-${k}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+function renderList() {
+  const words = $('q').value.toLowerCase().split(/[\s,]+/).filter(Boolean), s = $('fState').value;
+  const scope = people.filter(inDay), pl = scope.filter(isPlayer);
+  const c = (n, t) => `<span><b>${n}</b>${t}</span>`;
+  $('counts').innerHTML = (day === 'staff' ? c(scope.filter(p => !p.shirt).length, 'no shirt yet')
+    : c(pl.filter(p => !p.in).length, 'not checked in') + c(pl.filter(p => p.in).length, 'checked in')) + c(sum(left), 'shirts left');
+  $('days').innerHTML = [[1, 'Day 1'], [2, 'Day 2'], ['staff', 'Staff'], ['all', 'Everyone']].map(([v, t]) => btn('day', v, t, v === day)).join('');
+  const cats = day === 'staff' ? STAFF : day === 'all' ? CATS : CATS.filter(x => DAY[x] === day);
+  $('chips').innerHTML = btn('chip', '', 'All', !cat) + cats.map(x => btn('chip', x, x, x === cat)).join('');
+  $('picks').hidden = words.length > 0; $('allnote').hidden = !words.length;
+  // A typed name looks through everyone: a Day 2 player may come for the shirt on Day 1.
+  const hit = people.filter(p => words.length ? words.every(w => full(p).toLowerCase().includes(w))
+    : inDay(p) && (!cat || p.cat === cat) && (s === 'all' || (s === 'todo' && isPlayer(p) && !p.in) || (s === 'done' && p.in) || (s === 'noshirt' && !p.shirt)))
+    .sort((a, b) => full(a).localeCompare(full(b)));
+  $('list').innerHTML = hit.map(row).join('') || `<div class="empty"><p>No one matches.</p><button class="btn" data-a="clear">Clear search and filters</button></div>`;
+}
+function renderDash() {
+  const claim = s => people.filter(p => !p.shirt && p.size === s).length;
+  $('dash').innerHTML = [1, 2].map(d => {
+    const pl = people.filter(p => DAY[p.cat] === d);
+    return `<div class="big"><b>${pl.filter(p => !p.in).length}</b><span>Day ${d} players not checked in yet, of ${pl.length}</span></div>` + CATS.filter(c => DAY[c] === d).map(c => {
+      const all = pl.filter(p => p.cat === c), n = all.filter(p => p.in).length;
+      return `<button class="cat" data-cat="${esc(c)}"><span class="cn">${c}</span><span class="track"><span class="fill" style="display:block;width:${n / all.length * 100}%"></span></span><span class="num">${all.length - n} missing of ${all.length}</span></button>`;
+    }).join('');
+  }).join('') + `<p class="hint">Choose a category to see who is missing.</p>
+  <h2>Shirts</h2><div class="scroll"><table><thead><tr><th>Size</th><th>Stock</th><th>Given</th><th>Left</th><th>Still to give</th><th>Enough?</th></tr></thead><tbody>` +
+  SIZES.map(s => { const d = left(s) - claim(s); return `<tr><td><b>${s}</b></td><td>${stock[s]}</td><td>${given(s)}</td><td class="left">${left(s)}</td><td>${claim(s)}</td><td>${d < 0 ? `<span class="bad">Short ${-d}</span>` : d ? `${d} extra` : 'Yes'}</td></tr>`; }).join('') +
+  `</tbody><tfoot><tr><td>Total</td><td>${sum(s => stock[s])}</td><td>${sum(given)}</td><td>${sum(left)}</td><td>${sum(claim)}</td><td></td></tr></tfoot></table></div>`;
+}
+function renderStock() {
+  $('stock').innerHTML = SIZES.map(s => `<div><label for="s${s}">${s}</label><input id="s${s}" data-stock="${s}" type="number" min="0" inputmode="numeric" value="${stock[s]}"><span class="sub">${left(s)} left</span></div>`).join('');
+}
+function show(tab) {
+  for (const t of ['checkin', 'dash', 'settings']) $(t).hidden = t !== tab;
+  document.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ checkin: renderList, dash: renderDash, settings: renderStock })[tab]();
+  scrollTo(0, 0);
+}
+let timer;
+function toast(msg, undo) {
+  clearTimeout(timer);
+  $('toast').innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button>Undo</button>' : '<span></span>');
+  if (undo) $('toast').querySelector('button').onclick = () => { undo(); $('toast').hidden = true; renderList(); };
+  $('toast').hidden = false;
+  timer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) return show(b.dataset.tab);
+  if (b.dataset.cat) { $('q').value = ''; $('fState').value = 'todo'; cat = b.dataset.cat; day = DAY[cat]; show('checkin'); return document.querySelector('#chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  if (b.dataset.day) { day = +b.dataset.day || b.dataset.day; cat = ''; renderList(); return document.querySelector('#days [aria-pressed=true]').focus(); }
+  if ('chip' in b.dataset) {
+    const x = $('chips').scrollLeft; cat = b.dataset.chip; renderList(); $('chips').scrollLeft = x;
+    return document.querySelector('#chips [aria-pressed=true]').focus({ preventScroll: true });
+  }
+  if (b.dataset.a === 'clear') { $('q').value = ''; $('fState').value = 'all'; day = 'all'; cat = ''; return renderList(); }
+  if (!b.dataset.a) return;
+  const p = people[b.dataset.id], old = { in: p.in, shirt: p.shirt }, a = b.dataset.a;
+  if (a === 'undo') { if (p.shirt) p.shirt = ''; else p.in = ''; }
+  if (a === 'in' || a === 'both') p.in = now();
+  if (a === 'shirt' || a === 'both') p.shirt = now();
+  toast(`${full(p)}: ` + { undo: old.shirt ? 'shirt returned to stock' : 'check-in removed', in: 'checked in, no shirt yet', both: `checked in, ${p.size} shirt given`, shirt: `${p.size} shirt given` }[a], () => Object.assign(p, old));
+  renderList();
+  if (a !== 'undo') $('q').select();
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.size) { people[d.size].size = e.target.value; renderList(); }
+  if (d.stock) { stock[d.stock] = Math.max(0, Math.floor(+e.target.value || 0)); renderStock(); }
+});
+$('q').oninput = $('fState').onchange = renderList;
+$('upload').onclick = () => toast('Mockup: the real page opens a file picker, then shows what will be added before saving.');
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const p = { id: people.length, last: $('aLast').value.trim(), first: $('aFirst').value.trim(), cat: $('aCat').value, size: $('aSize').value, in: '', shirt: '' };
+  if (!p.first) return $('aFirst').focus();
+  people.push(p); e.target.reset(); toast(`${full(p)} added`);
+};
+$('aCat').innerHTML = [...STAFF.slice(1), STAFF[0], ...CATS].map(c => `<option>${c}</option>`).join('');
+$('aSize').innerHTML = SIZES.map(s => `<option${s === 'M' ? ' selected' : ''}>${s}</option>`).join('');
+show('checkin');
+</script>
+</body>
+</html>

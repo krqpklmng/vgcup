@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VG Cup 2026 | Registration and Checkin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/svg+xml" href="atmos-icon.svg">
+<style>
+:root{--bg:#F4F3EC;--paper:#fff;--ink:#0F2219;--ink-2:#33463C;--muted:#5F6F66;--line-2:#D0D4C6;
+  --green:#0A4630;--green-2:#127A4E;--ball:#D7F04A;--red:#A0463A;
+  --display:"Big Shoulders Display",Impact,sans-serif;--body:"Figtree",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.net{background:var(--ball);font-size:14px;font-weight:600;text-align:center;padding:6px 16px}
+header{background:var(--green);color:#fff}
+header .wrap{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+h1{font:800 26px/1 var(--display);margin:0;margin-right:auto}
+nav{display:flex;gap:4px}
+nav button{white-space:nowrap;background:none;border:0;color:#fff;font-weight:600;padding:0 16px;min-height:44px;border-radius:8px}
+nav button[aria-current=page]{background:#fff;color:var(--green)}
+nav button:focus-visible{outline-color:var(--ball)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 12px;border-bottom:1px solid var(--line-2)}
+.counts{display:flex;gap:24px;margin-bottom:12px;color:var(--ink-2);flex-wrap:wrap}
+.counts b{font:800 28px/1 var(--display);color:var(--ink);margin-right:4px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input,select{width:100%;min-height:48px;padding:0 12px;background:var(--paper);border:1px solid var(--line-2);border-radius:8px}
+#q{font-size:20px;min-height:56px}
+.filters{display:grid;grid-template-columns:3fr 1fr;gap:12px}
+.pick{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pick button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line-2);background:var(--paper);font-weight:600;white-space:nowrap;flex:none}
+.pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#days{gap:0}
+#days button{border-radius:0;margin-left:-1px}
+#days button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+#days button:last-child{border-radius:0 8px 8px 0}
+.row{display:grid;grid-template-columns:1fr 92px 300px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.name{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--muted)}
+.ok{color:var(--green-2);font-weight:600}
+.bad{color:var(--red);font-weight:600}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.btn{min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line-2);background:var(--paper);font-weight:600;white-space:nowrap}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.btn.go:hover{background:var(--green-2)}
+.btn.link{border-color:transparent;background:none;color:var(--ink-2);text-decoration:underline}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+h2{font:800 26px/1.1 var(--display);margin:32px 0 12px}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:24px}
+.big b{font:800 88px/.9 var(--display)}
+.big span{font-size:20px;color:var(--ink-2)}
+.cat{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:8px 0}
+.cat:hover .cn{text-decoration:underline}
+.cn{font-weight:600}
+.track{height:12px;background:var(--line-2);border-radius:6px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--green-2)}
+.num{text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;color:var(--muted);font-weight:600}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line-2);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.left{font:800 24px/1 var(--display)}
+tfoot td{font-weight:700;border-bottom:0}
+.stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.add{display:grid;grid-template-columns:1fr 1fr 1fr 110px auto;gap:12px;align-items:end}
+.hint{color:var(--muted);font-size:14px;max-width:65ch;margin:8px 0 12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast button{background:none;border:0;color:var(--ball);font-weight:700;min-height:44px;padding:0 12px}
+#login{max-width:360px;margin:0 auto;display:grid;gap:12px}
+#login p{margin:0}
+#allnote{margin-top:12px}
+#preview h3{margin:20px 0 4px}
+#preview summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+button:disabled,select:disabled{opacity:.6;cursor:default}
+main{padding-bottom:96px}
+@media(max-width:760px){
+  .counts{gap:14px;font-size:13px;flex-wrap:nowrap} .counts b{font-size:22px}
+  nav{width:100%} nav button{flex:1;padding:0 8px}
+  .filters{grid-template-columns:1fr 132px} #q{font-size:17px;min-height:48px}
+  #days{flex-wrap:nowrap} #days button{flex:1;padding:0 4px}
+  #chips{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px 0;padding:4px 16px}
+  .row{grid-template-columns:1fr 92px;gap:8px 12px} .acts{grid-column:1/-1;justify-content:stretch} .acts .go{flex:1}
+  .cat{grid-template-columns:1fr auto;gap:6px 12px} .track{grid-column:1/-1;grid-row:2}
+  .add{grid-template-columns:1fr 1fr} .big b{font-size:72px}
+}
+</style>
+</head>
+<body>
+<div class="net" id="net" role="status" hidden>No connection. Keep this page open: check-ins are kept on this device and sent when it is back.</div>
+<header><div class="wrap">
+  <h1>VG Cup 2026 | Registration and Checkin</h1>
+  <nav aria-label="Pages" id="nav" hidden>
+    <button data-tab="checkin" aria-current="page">Check-in</button>
+    <button data-tab="dash">Dashboard</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <p class="empty" id="loading">Loading…</p>
+
+  <form id="login" hidden>
+    <h2>Sign in</h2>
+    <div><label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <p class="bad" id="loginErr" role="alert"></p>
+    <button class="btn go">Sign in</button>
+  </form>
+
+  <section id="checkin" hidden>
+    <div class="top">
+      <div class="counts" id="counts"></div>
+      <div class="filters">
+        <div><label for="q">Player name</label><input id="q" type="search" autocomplete="off" placeholder="Surname or first name"></div>
+        <div><label for="fState">Show</label><select id="fState">
+          <option value="todo">Not checked in</option><option value="noshirt">No shirt yet</option><option value="done">Checked in</option><option value="all" selected>Everyone</option></select></div>
+      </div>
+      <div id="picks"><div class="pick" id="days" role="group" aria-label="Game day"></div>
+      <div class="pick" id="chips" role="group" aria-label="Category"></div></div>
+      <div class="sub" id="allnote" hidden>Searching everyone, all days.</div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="dash" hidden></section>
+
+  <section id="settings" hidden>
+    <h2>Shirt stock</h2>
+    <p class="hint">Type how many shirts you received per size. Shirts left goes down each time one is given.</p>
+    <div class="stock" id="stock"></div>
+    <h2>Player list</h2>
+    <p class="hint">Upload the registration Excel file. Only name, category and shirt size are saved. Uploading again adds new people and keeps every check-in.</p>
+    <button class="btn" id="upload">Upload Excel file</button>
+    <input type="file" id="file" accept=".xlsx" hidden>
+    <div id="preview" aria-live="polite"></div>
+    <h2>Add a person</h2>
+    <p class="hint">For umpires, line judges, VG staff and late players.</p>
+    <form class="add" id="add">
+      <div><label for="aLast">Surname</label><input id="aLast" autocomplete="off" maxlength="60"></div>
+      <div><label for="aFirst">First name</label><input id="aFirst" required autocomplete="off" maxlength="60"></div>
+      <div><label for="aCat">Group</label><select id="aCat"></select></div>
+      <div><label for="aSize">Shirt size</label><select id="aSize"></select></div>
+      <button class="btn go">Add person</button>
+    </form>
+    <h2>Account</h2>
+    <p class="hint" id="who"></p>
+    <button class="btn" id="signout">Sign out</button>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { SIZES, STAFF, DAY, CATS, nameKey, tidyName, scheduleNames, parseRoster, shirtCounts } from './checkin-logic.js';
+import { readSheet } from './xlsx-read.js';
+import { getDocRest, slugify } from './firestore-rest.js';
+import CFG from './config.js';
+
+const COLL = 'pklmng-vgcup-checkin', SETTINGS = '_settings', LOGIN_DOMAIN = '@picklemanage.app';
+const INST = CFG.firebase.atmos1;
+// local tests only: ?emulator=<firestore port>,<auth port>
+const EMU = location.hostname === 'localhost' && new URLSearchParams(location.search).get('emulator')?.split(',');
+const app = initializeApp(EMU ? { projectId: 'demo-pklmng', apiKey: 'demo' } : INST);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+if (EMU) { connectAuthEmulator(auth, `http://127.0.0.1:${EMU[1]}`, { disableWarnings: true }); connectFirestoreEmulator(db, '127.0.0.1', +EMU[0]); }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ref = id => doc(db, COLL, id);
+const full = p => [p.last, p.first].filter(Boolean).join(', ');
+const time = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const isPlayer = p => p.cat in DAY;
+const options = (list, sel) => list.map(x => `<option${x === sel ? ' selected' : ''}>${esc(x)}</option>`).join('');
+
+let people = [], stock = {}, live = false, me = '', unsub = null, tab = 'checkin', roster = null, lastTap = 0, netTimer;
+let day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }) >= '2026-12-12' ? 2 : 1, cat = '';   // day: 1, 2, 'staff', 'all'
+
+/* ---- sign in ---- */
+function screen(name) {   // 'loading', 'login' or a tab
+  for (const id of ['loading', 'login', 'checkin', 'dash', 'settings']) $(id).hidden = id !== name;
+  $('nav').hidden = name === 'loading' || name === 'login';
+}
+onAuthStateChanged(auth, u => {
+  if (unsub) { unsub(); unsub = null; }
+  clearTimeout(netTimer);
+  people = []; stock = {}; live = false; roster = null; $('preview').innerHTML = ''; $('net').hidden = true; $('toast').hidden = true;
+  if (!u) return screen('login');
+  me = (u.email || '').replace(LOGIN_DOMAIN, '');
+  $('who').textContent = `Signed in as ${me}.`;
+  screen('loading');
+  let first = true;
+  unsub = onSnapshot(collection(db, COLL), { includeMetadataChanges: true }, snap => {
+    live = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
+    clearTimeout(netTimer);
+    if (live) $('net').hidden = true;
+    else netTimer = setTimeout(() => { $('net').hidden = false; }, 4000);   // a normal save takes well under a second
+    if (first && snap.metadata.fromCache && snap.empty) return;   // nothing on this device yet: wait for the server
+    if (!first && !snap.docChanges().length) return;                // only the sync state changed
+    people = []; stock = {};
+    snap.forEach(d => { if (d.id === SETTINGS) stock = d.data().stock || {}; else people.push({ ...d.data(), id: d.id }); });
+    people.sort((a, b) => full(a).localeCompare(full(b)));
+    if (first) { first = false; show('checkin'); } else refresh();
+  }, err => {
+    console.warn(err);
+    signOut(auth).then(() => { $('loginErr').textContent = err.code === 'permission-denied' ? 'This account can’t open check-in. Use the check-in account.' : 'Check-in could not load. Sign in again.'; });
+  });
+});
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'), u = $('user').value.trim().toLowerCase();
+  b.disabled = true; $('loginErr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, u.includes('@') ? u : u + LOGIN_DOMAIN, $('pass').value); $('pass').value = ''; }
+  catch (err) {
+    console.warn(err.code);
+    $('loginErr').textContent = { 'auth/network-request-failed': 'No connection. Check the Wi-Fi and try again.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.' }[err.code] || 'That username and password don’t match an account.';
+  }
+  b.disabled = false;
+};
+$('signout').onclick = () => {
+  if (!live) return toast('No connection. Sign out after the check-ins on this device are sent.');
+  signOut(auth);
+};
+
+/* ---- saving: the list updates at once from the local copy, the server copy follows ---- */
+const saved = p => p.catch(err => { console.warn(err); toast('Not saved. Check the connection, then try again.'); });
+const setPerson = (id, data) => saved(updateDoc(ref(id), data));
+
+/* ---- check-in list ---- */
+let sizes = {};
+const isOut = s => sizes[s] && sizes[s].left !== null && sizes[s].left <= 0;
+const totalLeft = () => { const l = Object.values(sizes).filter(x => x.left !== null); return l.length ? l.reduce((t, x) => t + x.left, 0) : '–'; };
+function row(p) {
+  const out = isOut(p.size), b = (a, t, c = '') => `<button class="btn ${c}" data-a="${a}" data-id="${esc(p.id)}">${t}</button>`;
+  const st = [];
+  if (p.inAtMs) st.push(`<span class="ok">Checked in ${time(p.inAtMs)}</span>`);
+  if (p.shirtAtMs) st.push('<span class="ok">Shirt given</span>');
+  else if (out) st.push(`<span class="bad">No ${esc(p.size)} left</span>`);
+  let acts;
+  if (isPlayer(p) && !p.inAtMs) acts = p.shirtAtMs ? b('undo', 'Undo', 'link') + b('in', 'Check in', 'go') : out ? b('in', 'Check in only', 'go') : b('in', 'Check in only') + b('both', 'Check in + shirt', 'go');
+  else if (!p.shirtAtMs) acts = (p.inAtMs ? b('undo', 'Undo', 'link') : '') + (out ? '' : b('shirt', 'Give shirt', 'go'));
+  else acts = b('undo', 'Undo', 'link');
+  return `<div class="row"><div><div class="name">${esc(full(p))}</div><div class="sub">${[(DAY[p.cat] ? `Day ${DAY[p.cat]} · ` : '') + esc(p.cat), ...st].join(' · ')}</div></div>
+    <select data-size="${esc(p.id)}" aria-label="Shirt size of ${esc(full(p))}" ${p.shirtAtMs ? 'disabled' : ''}>${options(SIZES, p.size)}</select>
+    <div class="acts">${acts}</div></div>`;
+}
+const inDay = p => day === 'all' || (day === 'staff' ? !isPlayer(p) : DAY[p.cat] === day);
+const btn = (k, v, label, on) => `<button data-${k}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // "Pena" finds "Peña"
+function renderList() {
+  const words = plain($('q').value).split(/[\s,]+/).filter(Boolean), s = $('fState').value;
+  const scope = people.filter(inDay), pl = scope.filter(isPlayer), c = (n, t) => `<span><b>${n}</b>${t}</span>`;
+  $('counts').innerHTML = (day === 'staff' ? c(scope.filter(p => !p.shirtAtMs).length, 'no shirt yet')
+    : c(pl.filter(p => !p.inAtMs).length, 'not checked in') + c(pl.filter(p => p.inAtMs).length, 'checked in')) + c(totalLeft(), 'shirts left');
+  const x = $('chips').scrollLeft;
+  $('days').innerHTML = [[1, 'Day 1'], [2, 'Day 2'], ['staff', 'Staff'], ['all', 'Everyone']].map(([v, t]) => btn('day', v, t, v === day)).join('');
+  const cats = day === 'staff' ? STAFF : day === 'all' ? CATS : CATS.filter(k => DAY[k] === day);
+  $('chips').innerHTML = btn('chip', '', 'All', !cat) + cats.map(k => btn('chip', k, k, k === cat)).join('');
+  $('chips').scrollLeft = x;
+  $('picks').hidden = words.length > 0; $('allnote').hidden = !words.length;
+  // A typed name looks through everyone: a Day 2 player may come for the shirt on Day 1.
+  const hit = people.filter(p => words.length ? words.every(w => plain(full(p)).includes(w))
+    : inDay(p) && (!cat || p.cat === cat) && (s === 'all' || (s === 'todo' && isPlayer(p) && !p.inAtMs) || (s === 'done' && p.inAtMs) || (s === 'noshirt' && !p.shirtAtMs)));
+  $('list').innerHTML = hit.map(row).join('') || (people.length
+    ? '<div class="empty"><p>No one matches.</p><button class="btn" data-a="clear">Clear search and filters</button></div>'
+    : '<div class="empty"><p>No players yet.</p><button class="btn go" data-tab="settings">Upload the player list</button></div>');
+}
+
+/* ---- dashboard ---- */
+function renderDash() {
+  const sum = k => Object.values(sizes).reduce((t, x) => t + (x[k] || 0), 0), dash = v => v === null ? '–' : v;
+  $('dash').innerHTML = [1, 2].map(d => {
+    const pl = people.filter(p => DAY[p.cat] === d);
+    return `<div class="big"><b>${pl.filter(p => !p.inAtMs).length}</b><span>Day ${d} players not checked in yet, of ${pl.length}</span></div>` + CATS.filter(k => DAY[k] === d).map(k => {
+      const all = pl.filter(p => p.cat === k), n = all.filter(p => p.inAtMs).length;
+      return `<button class="cat" data-cat="${esc(k)}"><span class="cn">${esc(k)}</span><span class="track"><span class="fill" style="width:${all.length ? n / all.length * 100 : 0}%"></span></span><span class="num">${all.length - n} missing of ${all.length}</span></button>`;
+    }).join('');
+  }).join('') + `<p class="hint">Choose a category to see who is missing.</p>
+  <h2>Shirts</h2><div class="scroll"><table><thead><tr><th>Size</th><th>Stock</th><th>Given</th><th>Left</th><th>Still to give</th><th>Enough?</th></tr></thead><tbody>` +
+  Object.values(sizes).map(x => `<tr><td><b>${x.size}</b></td><td>${dash(x.stock)}</td><td>${x.given}</td><td class="left">${dash(x.left)}</td><td>${x.toGive}</td><td>${x.diff === null ? 'Set the stock' : x.diff < 0 ? `<span class="bad">Short ${-x.diff}</span>` : x.diff ? `${x.diff} extra` : 'Yes'}</td></tr>`).join('') +
+  `</tbody><tfoot><tr><td>Total</td><td>${sum('stock')}</td><td>${sum('given')}</td><td>${totalLeft()}</td><td>${sum('toGive')}</td><td></td></tr></tfoot></table></div>`;
+}
+
+/* ---- settings ---- */
+function renderStock() {
+  if ($('stock').contains(document.activeElement)) {   // never replace a number while it is being typed
+    for (const x of Object.values(sizes)) $('left' + x.size).textContent = leftText(x);
+    return;
+  }
+  $('stock').innerHTML = Object.values(sizes).map(x => `<div><label for="s${x.size}">${x.size}</label><input id="s${x.size}" data-stock="${x.size}" type="number" min="0" step="1" inputmode="numeric" value="${x.stock ?? ''}"><span class="sub" id="left${x.size}">${leftText(x)}</span></div>`).join('');
+}
+const leftText = x => x.left === null ? 'Not set' : `${x.left} left`;
+
+async function day1Names() {
+  const slug = slugify(String(CFG.event).replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop());
+  const d = (await getDocRest(INST, `pklmng-event-pages/${slug}`))?.days?.find(x => x.date === '2026-12-11');
+  const names = d ? scheduleNames(await getDocRest(INST, `pklmng-public-schedules/${encodeURIComponent(d.sessionId)}`)) : [];
+  if (!names.length) throw new Error('The Day 1 schedule is not published in ATMOS, so the pools are unknown.');
+  return names;
+}
+const newPeople = () => { const have = new Set(people.map(p => p.id)); return roster.people.filter(p => !have.has(p.id)); };
+function renderPreview() {
+  if (!roster) { $('preview').innerHTML = ''; return; }
+  const add = newPeople(), n = roster.problems.length;
+  $('preview').innerHTML = `<h3>${roster.people.length} people in the file</h3>` + (n
+    ? `<p class="bad">Nothing was saved. Fix ${n === 1 ? 'this' : `these ${n}`} in the file, then upload it again:</p><ul>${roster.problems.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : `<p>${add.length} new, ${roster.people.length - add.length} already on the list.</p>` + (add.length
+      ? `<ul>${[...CATS, ...STAFF].map(k => [k, add.filter(p => p.cat === k).length]).filter(x => x[1]).map(([k, c]) => `<li>${esc(k)}: ${c}</li>`).join('')}</ul>
+         <details><summary>Show the new names</summary><p>${add.map(p => `${esc(full(p))} (${p.size})`).join('<br>')}</p></details>
+         <button class="btn go" id="saveRoster">Add ${add.length} ${add.length === 1 ? 'person' : 'people'}</button> <button class="btn link" id="dropRoster">Cancel</button>` : ''));
+}
+$('upload').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  roster = null; $('preview').innerHTML = '<p>Reading the file…</p>';
+  try {
+    const [rows, names] = await Promise.all([readSheet(f, 'Form Responses 1'), day1Names()]);
+    roster = parseRoster(rows, names); renderPreview();
+  } catch (err) { console.warn(err); $('preview').innerHTML = `<p class="bad">Nothing was saved. ${esc(err.message)}</p>`; }
+};
+async function saveRoster(b) {
+  if (!live) return toast('No connection. Upload the list when it is back.');
+  b.disabled = true;
+  const add = newPeople(), batch = writeBatch(db);   // shortcut: one batch holds 500 people, split it for a bigger event
+  for (const { id, ...p } of add) batch.set(ref(id), p, { merge: true });   // merge: can never erase a check-in
+  try { await batch.commit(); roster = null; renderPreview(); toast(`${add.length} people added`); }
+  catch (err) { console.warn(err); b.disabled = false; toast('Not saved. Check the connection, then try again.'); }
+}
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const last = tidyName($('aLast').value), first = tidyName($('aFirst').value), id = nameKey(`${last} ${first}`);
+  if (!id) return $('aFirst').focus();
+  if (!live) return toast('No connection. Add people when it is back.');
+  const p = { last, first, cat: $('aCat').value, size: $('aSize').value };
+  if (people.some(x => x.id === id)) return toast(`${full(p)} is already on the list`);
+  saved(setDoc(ref(id), p, { merge: true }));
+  $('aLast').value = $('aFirst').value = ''; $('aLast').focus();
+  toast(`${full(p)} added`, () => saved(deleteDoc(ref(id))));
+};
+
+/* ---- page ---- */
+function refresh() {
+  // an open size menu would close under the finger; its change or blur refreshes the list
+  if (tab === 'checkin' && document.activeElement?.dataset.size) return;
+  sizes = Object.fromEntries(shirtCounts(people, stock).map(x => [x.size, x]));
+  ({ checkin: renderList, dash: renderDash, settings: () => { renderStock(); if (roster) renderPreview(); } })[tab]();
+}
+function show(t) {
+  tab = t; screen(t);
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  refresh(); scrollTo(0, 0);
+}
+let timer;
+function toast(msg, undo) {
+  clearTimeout(timer);
+  $('toast').innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button>Undo</button>' : '<span></span>');
+  if (undo) $('toast').querySelector('button').onclick = () => { undo(); $('toast').hidden = true; };
+  $('toast').hidden = false;
+  timer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+function act(a, p) {
+  // after a tap, Undo appears where the button was: a double tap must not undo it
+  if (a === 'undo' && Date.now() - lastTap < 800) return;
+  lastTap = Date.now();
+  const pick = (k, ...f) => Object.fromEntries(f.map(x => [x, k[x] ?? null]));
+  const IN = ['inAtMs', 'inBy'], SHIRT = ['shirtAtMs', 'shirtBy'], data = {};
+  if (a === 'in' || a === 'both') Object.assign(data, { inAtMs: Date.now(), inBy: me });
+  if (a === 'shirt' || a === 'both') Object.assign(data, { shirtAtMs: Date.now(), shirtBy: me });
+  if (a === 'undo') Object.assign(data, pick({}, ...(p.shirtAtMs ? SHIRT : IN)));
+  const old = pick(p, ...Object.keys(data));
+  setPerson(p.id, data);
+  toast(`${full(p)}: ` + { undo: p.shirtAtMs ? 'shirt returned to stock' : 'check-in removed', in: p.shirtAtMs ? 'checked in' : 'checked in, no shirt yet', both: `checked in, ${p.size} shirt given`, shirt: `${p.size} shirt given` }[a], () => setPerson(p.id, old));
+  if (a !== 'undo' && $('q').value) { $('q').focus(); $('q').select(); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) return show(d.tab);
+  if (d.cat) {
+    $('q').value = ''; $('fState').value = 'todo'; cat = d.cat; day = DAY[cat]; show('checkin');
+    return document.querySelector('#chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  if (d.day) { day = +d.day || d.day; cat = ''; renderList(); return document.querySelector('#days [aria-pressed=true]').focus(); }
+  if ('chip' in d) { cat = d.chip; renderList(); return document.querySelector('#chips [aria-pressed=true]').focus({ preventScroll: true }); }
+  if (b.id === 'saveRoster') return saveRoster(b);
+  if (b.id === 'dropRoster') { roster = null; return renderPreview(); }
+  if (d.a === 'clear') { $('q').value = ''; $('fState').value = 'all'; day = 'all'; cat = ''; return renderList(); }
+  const p = d.a && people.find(x => x.id === d.id);
+  if (p) act(d.a, p);
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.size) { const v = e.target.value; e.target.blur(); setPerson(d.size, { size: v }); }
+  if (d.stock) {
+    const v = e.target.value.trim(), n = v === '' ? null : Number(v);
+    if (e.target.validity.badInput || (n !== null && (!Number.isInteger(n) || n < 0))) return toast(`Type a whole number for ${d.stock}. The old count is kept.`);
+    saved(setDoc(ref(SETTINGS), { stock: { [d.stock]: n } }, { merge: true }));
+  }
+});
+$('list').addEventListener('focusout', e => { if (e.target.dataset.size) setTimeout(refresh); });
+$('stock').addEventListener('focusout', () => setTimeout(() => { if (tab === 'settings') renderStock(); }));
+$('q').oninput = $('fState').onchange = renderList;
+$('aCat').innerHTML = options([...STAFF, ...CATS]);
+$('aSize').innerHTML = options(SIZES, 'M');
+</script>
+</body>
+</html>
