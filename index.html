@@ -55,7 +55,6 @@ a{color:inherit}
 /* ================= HERO ================= */
 .hero{position:relative;margin:12px;border-radius:28px;overflow:hidden;background:var(--green);color:#fff;height:clamp(460px,66vh,640px);isolation:isolate;display:flex;flex-direction:column}
 .net{transform-box:fill-box}
-.days[hidden]{display:none}
 .hero-court{position:absolute;inset:0;width:100%;height:100%;z-index:-1;transform-origin:70% 60%}
 .hero-copy{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:26px 34px 26px;
   background:linear-gradient(90deg,rgba(8,58,39,.94) 0%,rgba(8,58,39,.62) 40%,rgba(8,58,39,0) 64%)}
@@ -83,7 +82,7 @@ a{color:inherit}
 .cta:active{transform:scale(.97)}
 /* live ticker along the bottom edge of the hero */
 .ticker{position:relative;height:44px;background:#06301F;border-top:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:center;font-size:14px}
-.ticker[hidden]{display:none}
+[hidden]{display:none!important}
 .ticker-lbl{position:relative;z-index:2;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px 0 20px;background:var(--ball);color:var(--ball-ink);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;flex:none}
 .ticker-vp{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent)}
 .ticker-track{display:inline-flex;white-space:nowrap;animation:tick var(--dur,40s) linear infinite}
@@ -191,7 +190,8 @@ main{padding:18px 0 80px;min-height:70vh}
 .m.playing .m-meta .st{color:#566400}
 .m.called .m-meta .st{color:var(--ink)}
 .team{display:flex;align-items:center;gap:9px;padding:3px 0}
-.team .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink-2)}
+.pl{display:inline-block}
+.team .nm{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3;font-weight:500;color:var(--ink-2)}
 .team.win .nm{font-weight:700;color:var(--ink)}
 .sc{font:800 22px/1 var(--display);min-width:1.3em;text-align:right;color:var(--muted);display:inline-block}
 .team.win .sc,.m.playing .sc{color:var(--ink)}
@@ -222,7 +222,7 @@ details.earlier .grid{margin-top:6px}
 .crow{display:flex;align-items:center;gap:12px;padding:8px 16px}
 .crow+.crow{border-top:1px solid var(--line)}
 .crow .nm{flex:1;min-width:0;font-weight:600;line-height:1.25;font-size:14px}
-.crow .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .nm span,.bx .nm span{display:block;overflow-wrap:anywhere}
 .crow .sc{font:900 58px/.9 var(--display);min-width:1.1em;color:var(--ink)}
 .crow.trail .sc{color:#A8B1AB}
 .crow .srv{width:9px;height:9px}
@@ -238,7 +238,7 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 th:first-child{width:38px}
 th:nth-child(2){text-align:left;width:auto}
 td{padding:10px 12px;border-top:1px solid var(--line);text-align:right}
-td:nth-child(2){text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td:nth-child(2){text-align:left;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
 td:first-child{color:var(--muted);font-weight:700}
 tr.top td:first-child{color:var(--green-2)}
 tr.hit td{background:#F6FBDB}
@@ -259,9 +259,10 @@ tr.hit td{background:#F6FBDB}
 .bx{position:absolute;background:var(--paper);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;font-size:13px}
 .bx.playing{border-color:var(--ball-2);box-shadow:0 0 0 3px rgba(215,240,74,.4)}
 .bx.hit{border-color:var(--green-2);box-shadow:0 0 0 2px var(--green-2)}
-.bx .t{display:flex;align-items:center;gap:8px;height:31px;padding:0 10px}
+.bx .t{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px}   /* fits 3 lines; BH in the script = 2 rows + border */
 .bx .t+.t{border-top:1px solid var(--line)}
-.bx .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.bx .nm{flex:1;min-width:0;line-height:15px;color:var(--ink-2)}
+.bx .pts{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 .bx .t.win{background:var(--tint)}
 .bx .t.win .nm{font-weight:700;color:var(--ink)}
 .bx .t.tbd .nm{color:#9AA59F;font-style:italic}
@@ -486,7 +487,6 @@ function fail(title, text) {
 
 /* ================= VIEW MODEL (straight from the ATMOS docs) ================= */
 const day = (i = S.day) => D[i] || {};
-const short = n => { const p = String(n).trim().split(/\s+/); return p.length < 2 ? p[0] || '' : `${p[0][0]}. ${p.slice(1).join(' ')}`; };
 function games(i = S.day) {
   const x = day(i), st = (x.st && x.st.games) || {};
   return ((x.sch && x.sch.games) || []).map(g => {
@@ -533,7 +533,8 @@ const namesHit = names => { const t = toks(); if (!t.length) return false; const
 const gameHit = g => namesHit([...g.t1, ...g.t2]) || namesHit(g.t1) || namesHit(g.t2);
 const sideHit = t => namesHit(t);
 const hl = s => !toks().length ? esc(s) : String(s).split(/([A-Za-z0-9À-ɏ]+)/).map((p, i) => i % 2 && wordHit(fold(p)) ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
-const team = (t, full) => !t.length ? '<em style="color:#9AA59F">TBD</em>' : t.map(n => full || sideHit(t) ? hl(n) : esc(short(n))).join(' / ');
+const team = t => !t.length ? '<em style="color:#9AA59F">TBD</em>' : t.map((n, i) => `<span class="pl">${sideHit(t) ? hl(n) : esc(n)}${i < t.length - 1 ? ' /' : ''}</span>`).join(' ');
+const lines = t => t.length ? t.map(n => `<span>${hl(n)}</span>`).join('') : '<span>TBD</span>';   // one player per line
 
 /* ================= RENDER ================= */
 const view = $('#view');
@@ -563,13 +564,13 @@ function mineCard(list) {
   const mine = list.filter(gameHit);
   if (!mine.length) return `<div class="empty anim-in"><b>No games for “${esc(S.q)}” on ${esc(dayLabel())}</b>Check the spelling, try your last name, or pick another day.</div>`;
   const nx = mine.find(g => g.s === 'called') || mine.find(g => g.s === 'playing') || mine.find(g => g.s === 'upcoming');
-  if (!nx) { const l = mine[mine.length - 1]; return `<div class="mine anim-in"><div class="big"><small>DONE</small>✓</div><div><div class="lbl">${esc(l.cat)}</div><h3>No more games on ${esc(dayLabel())}</h3><p>Last: ${team(l.t1, 1)} vs ${team(l.t2, 1)}, ${esc(l.a ?? '')}–${esc(l.b ?? '')}</p></div></div>`; }
+  if (!nx) { const l = mine[mine.length - 1]; return `<div class="mine anim-in"><div class="big"><small>DONE</small>✓</div><div><div class="lbl">${esc(l.cat)}</div><h3>No more games on ${esc(dayLabel())}</h3><p>Last: ${team(l.t1)} vs ${team(l.t2)}, ${esc(l.a ?? '')}–${esc(l.b ?? '')}</p></div></div>`; }
   const meFirst = sideHit(nx.t1) || !sideHit(nx.t2), me = meFirst ? nx.t1 : nx.t2, opp = meFirst ? nx.t2 : nx.t1;
   const big = nx.s === 'upcoming' ? `<small>EST.</small>${fmtMin(nx.startMin).replace(/ (AM|PM)/, '')}` : `<small>COURT</small>${nx.c ?? '–'}`;
   const lbl = nx.s === 'called' ? 'You’re called · go to court ' + (nx.c ?? '') : nx.s === 'playing' ? 'On court now' : 'Your next game';
   const when = nx.s === 'upcoming' ? `${fmtMin(nx.startMin)}<small>estimated · ${mine.length} game${mine.length > 1 ? 's' : ''} found</small>` : nx.s === 'playing' && nx.live ? `${nx.live[meFirst ? 'a' : 'b']}–${nx.live[meFirst ? 'b' : 'a']}<small>live score</small>` : `${nx.s === 'called' ? 'NOW' : 'LIVE'}<small>${mine.length} game${mine.length > 1 ? 's' : ''} found</small>`;
   return `<div class="mine ${nx.s === 'called' ? 'called' : ''} anim-in" role="status"><div class="big">${big}</div>
-    <div><div class="lbl">${lbl}</div><h3>${team(me, 1)}</h3><p>vs ${team(opp, 1)} · ${esc(nx.cat)} · ${esc(nx.no)}</p></div><div class="when">${when}</div></div>`;
+    <div><div class="lbl">${lbl}</div><h3>${team(me)}</h3><p>vs ${team(opp)} · ${esc(nx.cat)} · ${esc(nx.no)}</p></div><div class="when">${when}</div></div>`;
 }
 
 function renderSchedule() {
@@ -600,7 +601,7 @@ function courtCard(n, g) {
   if (!g) return `<div class="court idle anim-in"><header><b>Court ${n}</b><span class="idle">Free</span></header><div class="free">Waiting for the next game</div></div>`;
   const c = color(g.cat), sk = g.q || g.no, L = g.live;
   const row = (t, k) => `<div class="crow ${L && L[k] < L[k === 'a' ? 'b' : 'a'] ? 'trail' : ''} ${L && L.srv === k ? 'serving' : ''} ${sideHit(t) ? 'hit' : ''}">
-    <span class="srv"></span><div class="nm">${t.length ? t.map(x => `<span>${hl(x)}</span>`).join('') : '<span>TBD</span>'}</div>${g.s === 'playing' ? `<b class="sc" data-sc="${esc(sk)}:${k}">${L ? L[k] : '–'}</b>` : ''}</div>`;
+    <span class="srv"></span><div class="nm">${lines(t)}</div>${g.s === 'playing' ? `<b class="sc" data-sc="${esc(sk)}:${k}">${L ? L[k] : '–'}</b>` : ''}</div>`;
   return `<div class="court ${g.s} anim-in" data-ct="${esc(sk)}"><header><b>Court ${n}</b>${g.s === 'playing' ? `<span class="clock" data-since="${g.since || ''}">${since(g.since)}</span><span class="pill live"><span class="dot"></span>Live</span>` : '<span class="pill called" style="margin-left:auto">Called</span>'}</header>
     <div class="cm" style="--c:${c}"><i></i>${esc(g.cat)}${g.round ? ' · ' + esc(g.round) : ''} · ${esc(g.no)}</div>${row(g.t1, 'a')}${row(g.t2, 'b')}
     ${g.s === 'playing' && !L ? '<div class="foot">Score shows when the umpire starts scoring</div>' : g.s === 'called' ? '<div class="foot">Players are on their way</div>' : ''}</div>`;
@@ -623,7 +624,7 @@ function renderScores() {
 }
 
 /* ---- playoffs: brackets as the admin publishes them (pklmng-public-board.playoffs) ---- */
-const BW = 232, BH = 63, GX = 58, GY = 18, TOP = 28;
+const BW = 290, BH = 98, GX = 58, GY = 18, TOP = 28;
 function bracket(b, i) {
   const x = day(i), st = (x.st && x.st.games) || {}, byQ = {};
   Object.values(st).forEach(e => { if (e.q) byQ[e.q] = e; });
@@ -637,7 +638,7 @@ function bracket(b, i) {
     const mm = m[key] || {}, e = mm.q && byQ[mm.q], bo = key === '3rd' ? b.thirdBo || 1 : (b.bestOf || [])[r] || 1, gs = mm.games || [];
     const live = e && e.s === 'playing' ? liveOf(x, e) : null, wins = k => gs.filter(g => k === 'a' ? g.s1 > g.s2 : g.s2 > g.s1).length;
     const score = k => live && bo === 1 ? live[k] : bo > 1 ? (gs.length || live ? wins(k) : '') : gs[0] ? gs[0][k === 'a' ? 's1' : 's2'] : '';
-    const t = k => { const v = arr(mm[k]); return `<div class="t ${mm.winner === k ? 'win' : ''} ${!v.length ? 'tbd' : ''}"><span class="nm">${v.length ? team(v) : 'TBD'}</span>${bo > 1 && gs.length ? `<span class="gs">${gs.map(g => k === 'a' ? g.s1 : g.s2).join(' ')}</span>` : ''}<b class="sc" data-sc="${esc(mm.q || b.bucket + key)}:${k}">${score(k)}</b></div>`; };
+    const t = k => { const v = arr(mm[k]); return `<div class="t ${mm.winner === k ? 'win' : ''} ${!v.length ? 'tbd' : ''}"><span class="nm">${lines(v)}</span><span class="pts"><b class="sc" data-sc="${esc(mm.q || b.bucket + key)}:${k}">${score(k)}</b>${bo > 1 && gs.length ? `<span class="gs">${gs.map(g => k === 'a' ? g.s1 : g.s2).join(' ')}</span>` : ''}</span></div>`; };
     const lbl = e && (e.s === 'playing' || e.s === 'called') ? `<span class="bx-lbl live" style="left:${xx}px;top:${y - 17}px">● ${e.s === 'playing' ? 'Live' : 'Called'} · Court ${e.c ?? ''}${live && bo > 1 ? ` · ${live.a}–${live.b}` : ''}</span>`
       : bo > 1 && !mm.winner ? `<span class="bx-lbl" style="left:${xx}px;top:${y - 17}px">Best of ${bo}</span>` : '';
     const hit = sideHit(arr(mm.a)) || sideHit(arr(mm.b));
@@ -685,11 +686,11 @@ function chrome() {
 }
 function ticker() {
   const ti = todayIdx(), oc = ti >= 0 ? onCourt(ti) : [], tk = $('#ticker');
-  const items = oc.map(g => `<span><em>CT ${g.c}</em>${g.s === 'called' ? '<em>CALLED</em>' : ''}${esc(g.t1.map(short).join(' / '))}${g.s === 'playing' ? `<b>${g.live ? g.live.a : '–'}</b>–<b>${g.live ? g.live.b : '–'}</b>` : ' vs '}${esc(g.t2.map(short).join(' / '))}</span>`);
+  const items = oc.map(g => `<span><em>CT ${g.c}</em>${g.s === 'called' ? '<em>CALLED</em>' : ''}${esc(g.t1.join(' / '))}${g.s === 'playing' ? `<b>${g.live ? g.live.a : '–'}</b>–<b>${g.live ? g.live.b : '–'}</b>` : ' vs '}${esc(g.t2.join(' / '))}</span>`);
   tk.hidden = !items.length;
   if (!items.length) return;
   const html = items.join(''), tr = $('#tickerTrack');
-  if (tr.dataset.h !== html) { tr.dataset.h = html; tr.innerHTML = html + html; tr.style.setProperty('--dur', Math.max(20, items.length * 7) + 's'); }
+  if (tr.dataset.h !== html) { tr.dataset.h = html; tr.innerHTML = html + html; tr.style.setProperty('--dur', Math.max(20, items.length * 9) + 's'); }
 }
 function heroData() {
   paintColors();
@@ -850,7 +851,7 @@ function useDemo() {
   const M = ['Juan', 'Mark', 'Paolo', 'Rafael', 'Miguel', 'Carlo', 'Jerome', 'Kevin', 'Angelo', 'Ramon', 'Joel', 'Dennis', 'Arnel', 'Rodel', 'Noel', 'Bong', 'Erwin', 'Ronnie', 'Jun', 'Allan'];
   const F = ['Maria', 'Ana', 'Kristine', 'Joy', 'Liza', 'Camille', 'Patricia', 'Grace', 'Bea', 'Jasmine', 'Rhea', 'Mae', 'Andrea', 'Nicole', 'Tess', 'Divina', 'Ella', 'Rose'];
   const Ls = ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Ocampo', 'Garcia', 'Mendoza', 'Torres', 'Villanueva', 'Ramos', 'Aquino', 'Castillo', 'Dela Cruz', 'Flores', 'Navarro', 'Marasigan', 'Panganiban', 'Leynes', 'Atienza', 'Magsino', 'Umali', 'Dimaculangan', 'Gutierrez', 'Salazar', 'Macaraig', 'Rivera', 'Del Mundo', 'Comia'];
-  const used = new Set(), person = g => { let n; do n = `${pick(g === 'm' ? M : F)} ${pick(Ls)}`; while (used.has(short(n))); used.add(short(n)); return n; };
+  const used = new Set(), person = g => { let n; do n = `${pick(g === 'm' ? M : F)} ${pick(Ls)}`; while (used.has(n)); used.add(n); return n; };
   const CATS = { 'MD Open': 'mm', 'WD Open': 'ww', 'Mixed 3.5': 'mw', 'Seniors 50+': 'mm', "Men's 4.0": 'mm', "Women's 3.5": 'ww' };
   const teams = Object.fromEntries(Object.entries(CATS).map(([c, g]) => [c, Array.from({ length: 8 }, () => [...g].map(person))]));
   const RR = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]];
