@@ -98,7 +98,7 @@ html.anim .court-lines{opacity:0}
 /* ================= STICKY BAR ================= */
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
 .bar.stuck{border-color:var(--line);box-shadow:0 8px 24px -18px rgba(15,34,25,.45)}
-.bar-row{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.bar-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
 .bar-brand{display:flex;align-items:center;gap:9px;font:900 26px/1 var(--display);text-transform:uppercase;color:var(--green);white-space:nowrap;text-decoration:none}
 .bar-brand .mark{width:28px;height:28px}
 .bar-brand em{font-style:normal;color:var(--green-3)}
@@ -139,7 +139,7 @@ main{padding:18px 0 80px;min-height:70vh}
 .sec-h h2{margin:0;font:800 30px/1 var(--display);text-transform:uppercase}
 .sec-h .n{font-size:13px;color:var(--muted);font-weight:600}
 .sec-h .pill{align-self:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(340px,calc(50% - 6px)),1fr));gap:12px} /* two per row at most, so partners fit on one line */
 .note{font-size:13px;color:var(--muted);margin:-4px 0 12px}
 
 /* your next match */
@@ -194,6 +194,7 @@ main{padding:18px 0 80px;min-height:70vh}
 .team .nm{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3;font-weight:500;color:var(--ink-2)}
 .team.win .nm{font-weight:700;color:var(--ink)}
 .sc{font:800 22px/1 var(--display);min-width:1.3em;text-align:right;color:var(--muted);display:inline-block}
+.team .sc:empty{display:none} /* no score yet: give the space to the names */
 .team.win .sc,.m.playing .sc{color:var(--ink)}
 .srv{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}
 .serving .srv{background:var(--green-3);box-shadow:0 0 0 3px rgba(30,154,99,.18)}
@@ -533,7 +534,7 @@ const namesHit = names => { const t = toks(); if (!t.length) return false; const
 const gameHit = g => namesHit([...g.t1, ...g.t2]) || namesHit(g.t1) || namesHit(g.t2);
 const sideHit = t => namesHit(t);
 const hl = s => !toks().length ? esc(s) : String(s).split(/([A-Za-z0-9À-ɏ]+)/).map((p, i) => i % 2 && wordHit(fold(p)) ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
-const team = t => !t.length ? '<em style="color:#9AA59F">TBD</em>' : t.map((n, i) => `<span class="pl">${sideHit(t) ? hl(n) : esc(n)}${i < t.length - 1 ? ' /' : ''}</span>`).join(' ');
+const team = t => !t.length ? '<em style="color:#9AA59F">TBD</em>' : t.map((n, i) => `<span class="pl">${sideHit(t) ? hl(n) : esc(n)}${i < t.length - 1 ? '&nbsp;/' : ''}</span>`).join(' ');
 const lines = t => t.length ? t.map(n => `<span>${hl(n)}</span>`).join('') : '<span>TBD</span>';   // one player per line
 
 /* ================= RENDER ================= */
