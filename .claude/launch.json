@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "vgcup", "runtimeExecutable": "npx", "runtimeArgs": ["--yes", "http-server", "-p", "5178", "-c-1", "--silent"], "port": 5178 }
+  ]
+}
