@@ -60,7 +60,7 @@ a{color:inherit}
   background:linear-gradient(90deg,rgba(8,58,39,.94) 0%,rgba(8,58,39,.62) 40%,rgba(8,58,39,0) 64%)}
 .hero-top{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
 .mark{width:34px;height:34px;flex:none}
-.hero-top .where{opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-top .where{opacity:.82;line-height:1.25}
 .hero-top .pill{margin-left:auto;font-size:13px;padding:6px 12px 6px 10px}
 .kicker{margin:0 0 6px;font:700 13px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--ball)}
 .hero h1{margin:0;font:900 clamp(108px,17vw,236px)/.8 var(--display);text-transform:uppercase;display:flex;align-items:flex-start;gap:.1em}
@@ -72,7 +72,7 @@ a{color:inherit}
 .sub{margin:12px 0 0;font:600 clamp(16px,1.8vw,21px)/1.25 var(--body);max-width:32ch}
 .hero-foot{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap}
 .when-block{display:flex;align-items:center;gap:12px;padding-right:28px;border-right:1px solid rgba(255,255,255,.18)}
-.when-block b{font:900 46px/.9 var(--display)}
+.when-block b{font:900 46px/.9 var(--display);text-transform:uppercase;white-space:nowrap}
 .when-block span{font-size:12px;line-height:1.3;opacity:.8;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .stats{display:flex;gap:28px;margin:0;padding:0;list-style:none}
 .stats b{display:block;font:800 40px/1 var(--display)}
@@ -289,7 +289,7 @@ footer b{color:var(--ink)}
   .hero{margin:8px;border-radius:22px;height:clamp(440px,64svh,520px)}
   .hero-copy{padding:18px 20px 18px;background:linear-gradient(180deg,rgba(8,58,39,.2),rgba(8,58,39,.55) 60%,rgba(8,58,39,.85))}
   .hero h1{font-size:clamp(96px,30vw,140px)}
-  .when-block{padding-right:18px}
+  .when-block{padding-right:0;border:0}
   .when-block b{font-size:38px}
   .stats{gap:18px}
   .stats b{font-size:32px}
@@ -365,7 +365,7 @@ footer b{color:var(--ink)}
   <div class="hero-copy">
     <div class="hero-top fade-in">
       <svg class="mark"><use href="#pball"/></svg>
-      <span class="where" id="heroWhere">Calapan City, Oriental Mindoro</span>
+      <span class="where">PKL BOX, Calapan&nbsp;City</span>
       <span class="pill live" id="heroPill" hidden><span class="dot"></span><span></span></span>
     </div>
     <div class="hero-mid">
@@ -374,7 +374,7 @@ footer b{color:var(--ink)}
       <p class="sub fade-in" id="heroSub">Pickleball Cup</p>
     </div>
     <div class="hero-foot">
-      <div class="when-block fade-in"><b id="heroDays">11–13</b><span id="heroMonth">Dec<br>2026</span></div>
+      <div class="when-block fade-in"><b>Dec 11–13</b><span>2026</span></div>
       <ul class="stats fade-in">
         <li><b data-count="0" id="stCourts">–</b><span>Courts</span></li>
         <li><b data-count="0" id="stPlayers">–</b><span>Players</span></li>
@@ -694,14 +694,8 @@ function ticker() {
 }
 function heroData() {
   paintColors();
-  const s = EV.setup, dates = EV.days.map(d => d.date).filter(Boolean).sort();
-  if (s.venue) $('#heroWhere').textContent = s.venue;
+  const s = EV.setup;
   const t = s.publicTitle || s.eventName; if (t) $('#heroSub').textContent = t.replace(/^Vice Governor'?s\s*/i, '').replace(/\bVG Cup\b\s*/i, '').replace(/\s*\b20\d\d\b/, '') || 'Pickleball Cup';
-  if (dates.length) {
-    const a = new Date(dates[0] + 'T00:00:00'), b = new Date(dates[dates.length - 1] + 'T00:00:00');
-    $('#heroDays').textContent = a.getDate() === b.getDate() ? a.getDate() : `${a.getDate()}–${b.getDate()}`;
-    $('#heroMonth').innerHTML = `${a.toLocaleDateString('en-US', { month: 'short' })}<br>${a.getFullYear()}`;
-  }
   const players = new Set(D.flatMap((x, i) => games(i).flatMap(g => [...g.t1, ...g.t2]))).size;
   const vals = { stCourts: Math.max(0, ...D.map(x => +(x.sch && x.sch.courts) || 0)), stPlayers: players, stCats: ALLCATS().length };
   Object.entries(vals).forEach(([id, v], k) => {
@@ -888,7 +882,7 @@ function useDemo() {
     d2.bd.playoffs.push({ bucket: 'b' + ci, bucketName: c, size: 8, bestOf: [1, 1, 3], third: false, thirdBo: 1, matches });
   });
   // Day 1 brackets were not played: they belong to Day 2
-  EV = { setup: { publicTitle: "Vice Governor's Pickleball Cup 2026", venue: 'Calapan City, Oriental Mindoro' }, days: [
+  EV = { setup: { publicTitle: "Vice Governor's Pickleball Cup 2026", venue: 'PKL BOX, Calapan City' }, days: [
     { label: 'Day 1', date: '2026-12-11', sessionId: 'd1' }, { label: 'Day 2', date: '2026-12-12', sessionId: 'd2' }, { label: 'Day 3', date: '2026-12-13', sessionId: 'd3' }] };
   D = [d1, d2, d3]; S.day = 1;
   $('#footNote').innerHTML = '<b>Sample data</b> · add ?e=&lt;event link&gt; on the live site for real games.';
