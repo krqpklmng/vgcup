@@ -28,8 +28,8 @@ every 12 s while a game is playing, schedule every 3 min. About 25–30 reads a 
 
 ## Page
 
-- **Hero**: a drawn court (lines draw in, net rises), "VG CUP" letters, dates from the days, venue from setup,
-  counts (courts, players, categories). A ball plays a **random rally**: serves from either side, drives, lobs, dinks,
+- **Hero**: a drawn court (lines draw in, net rises), "VG CUP" letters, venue from setup. Dates, finals date
+  and counts (4 courts, 198 players, 6 categories) are typed in the HTML. A ball plays a **random rally**: serves from either side, drives, lobs, dinks,
   cross-courts, random targets, heights and speeds; points end and a new serve starts. Live ticker of every court on the
   bottom edge. GSAP ScrollTrigger folds the hero away on scroll; anime.js v4 runs everything else.
 - **Bar**: tabs (bottom bar on phones), days (Day 1 Fri 11 · Day 2 Sat 12 · Day 3 Sun 13), name search, category chips.
@@ -37,6 +37,8 @@ every 12 s while a game is playing, schedule every 3 min. About 25–30 reads a 
   by est. start time with the break, Finished folded.
 - **Scoreboard**: a card per court with live points, serve dot and game clock; standings per category/pool.
 - **Playoffs**: brackets per category (R16 to Final, 3rd place when on), live games marked with their court.
+- **Rules** (`#rules`): fixed text in `renderRules`, shown even when the event can't load. Days, search and categories
+  are hidden there.
 - `?demo` (or localhost with an empty `config.js`) shows sample data in the same shapes.
 - `prefers-reduced-motion`: no motion. Animation libraries are optional; the schedule loads without them.
 
@@ -53,3 +55,11 @@ category long names, umpires with two line-judge pairs) and the random officials
 (localStorage `vgcup-results-v1`); Export / Import moves them to another computer. Officials never share a name word
 (4+ letters, or a one-letter typo) with a player in their game. `?demo` shows sample data with separate settings.
 Logic: `results-logic.js`, tests: `node tests/results-logic.test.js`. Design: `docs/superpowers/specs/2026-12-08-results-sheet-design.md`.
+
+## Check-in (`check-in.html`)
+
+Staff page: check players in, give shirts, see who is missing and how many shirts are left. Signed-in only. Unlike the other
+pages it uses the Firebase SDK and writes, to `pklmng-vgcup-checkin` (rules live in `picklemanage-v2/firebase/firestore.rules`).
+Login: `checkin`. Logic: `checkin-logic.js`, tests: `node tests/checkin-logic.test.js`; Excel reader: `xlsx-read.js`.
+Local test: `?emulator=<firestore port>,<auth port>` on localhost.
+Design: `docs/superpowers/specs/2026-12-11-checkin-design.md`.

@@ -11,15 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- VG Cup event page. Its own repo (github.com/krqpklmng/vgcup), served by GitHub Pages. Settings: config.js.
-     Reads what ATMOS publishes, over Firestore REST (no SDK, no login), from every Firebase in config.js:
-       pklmng-event-pages/<slug>          setup + days (sessionId, date, host)
-       pklmng-public-schedules/<session>  games: no, cat, t1, t2, startMin
-       pklmng-public-status/<session>     games[no]: s (called|playing|done), c (court), q (queue doc), a, b, w
-       pklmng-public-board/<session>      groups (standings) + playoffs (brackets, names only)
-       pklmng-umpire/<court>              live points, when matchDocId === status q
-     Today's day refreshes while the page is visible. ?demo (or localhost with an empty config.js) shows sample data. -->
-<!-- firestore-rest.js and atmos-icon.svg are copies of atmos/events/firestore-rest.js and site/public/atmos-icon.svg: copy them again when those change. -->
 <script>
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('anim');
@@ -103,6 +94,7 @@ html.anim .court-lines{opacity:0}
 .bar-brand .mark{width:28px;height:28px}
 .bar-brand em{font-style:normal;color:var(--green-3)}
 .tabs{position:relative;display:flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 auto}
+.tab[hidden]{display:none}
 .tab{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:600;color:var(--muted);min-height:44px;transition:color .25s}
 .tab svg{width:18px;height:18px}
 .tab .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ball);color:var(--ball-ink);font-size:11px;font-weight:800;display:inline-grid;place-items:center}
@@ -277,12 +269,41 @@ tr.hit td{background:#F6FBDB}
 .champ.won svg{color:var(--ball)}
 .champ b{font:800 19px/1.05 var(--display);text-transform:uppercase}
 
+/* rules */
+#bar.rules .days,#bar.rules .search,#bar.rules .filters{display:none}
+.rules-page{max-width:760px;margin:0 auto}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 10px;padding:0;list-style:none}
+.facts li{background:var(--green);color:#fff;border-radius:var(--r);padding:14px 16px;font-size:13px;line-height:1.3}
+.facts b{display:block;font:900 40px/1 var(--display);color:var(--ball);margin-bottom:4px}
+.rule{padding:22px 0;border-top:1px solid var(--line-2)}
+.facts+.rule{border-top:0}
+.rule h3{margin:0 0 8px;font:800 26px/1.05 var(--display);text-transform:uppercase;color:var(--green)}
+.rule h4{margin:18px 0 6px;font-size:16px}
+.rule p,.rule li{font-size:16px;line-height:1.5;color:var(--ink-2)}
+.rule p{margin:0 0 8px}
+.rule ol+p{margin-top:8px}
+.rule ul,.rule ol{margin:0;padding-left:22px}
+.rule li{margin:5px 0}
+.rule li b,.rule p b{color:var(--ink)}
+.rule table{table-layout:auto}
+.rule th,.rule td{width:auto!important;text-align:left;white-space:normal!important}
+.rule td:first-child{color:var(--ink)}
+.rule td:nth-child(2){font-weight:400}
+
 /* loading */
 .skel{height:96px;border-radius:var(--r);background:linear-gradient(90deg,#ECEBE3 0,#F7F6F0 40%,#ECEBE3 80%) 0 0/200% 100%;animation:sh 1.3s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 footer b{color:var(--ink)}
+
+/* ================= TABLET: search on its own row ================= */
+@media (min-width:761px) and (max-width:1160px){
+  .bar-row{flex-wrap:wrap}
+  .search{order:3;flex-basis:100%}
+  .tab{padding:10px 12px}
+  .tab svg{display:none}
+}
 
 /* ================= PHONE ================= */
 @media (max-width:760px){
@@ -318,6 +339,7 @@ footer b{color:var(--ink)}
   .slot-t{display:flex;align-items:baseline;gap:8px;padding:0}
   .slot-t b{font-size:26px}
   .crow .sc{font-size:52px}
+  .facts{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -332,6 +354,7 @@ footer b{color:var(--ink)}
   <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16v13H4zM4 11h16M9 3v4M15 3v4"/></symbol>
   <symbol id="i-score" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 5h18v14H3zM12 5v14M7 10v4M17 10v4"/></symbol>
   <symbol id="i-bk" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h5v6H3M3 13h5v6H3M8 8h4v9H8M12 12h5M17 9h4v6h-4z"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></symbol>
@@ -395,6 +418,7 @@ footer b{color:var(--ink)}
       <button class="tab" role="tab" data-tab="schedule"><svg><use href="#i-cal"/></svg>Schedule</button>
       <button class="tab" role="tab" data-tab="scores"><svg><use href="#i-score"/></svg>Scoreboard<span class="badge" id="liveBadge" hidden></span></button>
       <button class="tab" role="tab" data-tab="playoffs"><svg><use href="#i-bk"/></svg>Playoffs</button>
+      <button class="tab" role="tab" data-tab="rules" hidden><svg><use href="#i-rules"/></svg>Rules</button>
     </nav>
     <div class="days" id="days" role="group" aria-label="Day"></div>
     <label class="search" id="searchBox">
@@ -409,7 +433,7 @@ footer b{color:var(--ink)}
 
 <main class="wrap" id="view" aria-live="polite"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></main>
 
-<footer><div class="wrap"><span id="footNote">Scores come live from the umpires’ phones. Start times are estimates.</span><span>Powered by <b>ATMOS</b> · PickleManage</span></div></footer>
+<footer><div class="wrap"><span id="footNote"></span><span>Powered by <b>ATMOS</b> · PickleManage</span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
@@ -433,6 +457,7 @@ const ROUNDS = { 16: ['Round of 16', 'Quarterfinals', 'Semifinals', 'Final'], 8:
 /* ================= STATE ================= */
 const S = { tab: ['schedule', 'scores', 'playoffs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'schedule', cat: 'all', q: '', day: 0, openDone: false };
 let EV = { setup: {}, days: [] }, D = [], TODAY = localDay(), demo = false, lastLoad = 0;
+let MSG = $('#view').innerHTML;   // loading or error message: every tab but Rules shows it until the event is ready
 
 /* ================= LOAD ================= */
 const qs = new URLSearchParams(location.search);
@@ -464,7 +489,12 @@ async function loadDay(i, parts = ['sch', 'st', 'bd']) {
   if (hasLive(i)) await loadUmp(i);
   lastLoad = Date.now();
 }
-async function loadUmp(i) { try { D[i].ump = await REST.listDocsRest(EV.days[i].inst, COLL.ump); } catch (e) { console.warn(e); } }
+// only the courts with a game on: one read per live court, not one per umpire doc
+async function loadUmp(i) {
+  const courts = [...new Set(Object.values(D[i].st.games).filter(g => g.s === 'playing' && g.c).map(g => String(g.c)))], ump = {};
+  await Promise.all(courts.map(c => REST.getDocRest(EV.days[i].inst, `${COLL.ump}/${encodeURIComponent(c)}`).then(v => { if (v) ump[c] = v; }, e => console.warn(e))));
+  D[i].ump = ump;
+}
 const hasLive = i => Object.values((D[i] && D[i].st && D[i].st.games) || {}).some(g => g.s === 'playing');
 const todayIdx = () => EV.days.findIndex(d => d.date === TODAY);
 
@@ -474,15 +504,16 @@ setInterval(async () => {
   const i = todayIdx();
   if (demo || document.hidden || i < 0 || !D[i]) return;
   const now = Date.now(), jobs = [];
-  if (now > due.st) { due.st = now + 30e3; jobs.push(loadDay(i, ['st', 'bd'])); }
+  if (now > due.st) { due.st = now + 60e3; jobs.push(loadDay(i, ['st', 'bd'])); }
   if (now > due.sch) { due.sch = now + 180e3; jobs.push(loadDay(i, ['sch'])); }
-  else if (now > due.ump && hasLive(i)) { due.ump = now + 12e3; jobs.push(loadUmp(i)); }
+  else if (now > due.ump && hasLive(i)) { due.ump = now + 60e3; jobs.push(loadUmp(i)); }
   if (jobs.length) { await Promise.all(jobs); refresh(); }
 }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) due.st = due.ump = 0; });
 
 function fail(title, text) {
-  $('#view').innerHTML = `<div class="empty" style="margin-top:20px"><b>${esc(title)}</b>${esc(text)}</div>`;
+  MSG = `<div class="empty" style="margin-top:20px"><b>${esc(title)}</b>${esc(text)}</div>`;
+  if (S.tab !== 'rules') $('#view').innerHTML = MSG;
   $('#days').hidden = true;
 }
 
@@ -605,7 +636,7 @@ function courtCard(n, g) {
     <span class="srv"></span><div class="nm">${lines(t)}</div>${g.s === 'playing' ? `<b class="sc" data-sc="${esc(sk)}:${k}">${L ? L[k] : '–'}</b>` : ''}</div>`;
   return `<div class="court ${g.s} anim-in" data-ct="${esc(sk)}"><header><b>Court ${n}</b>${g.s === 'playing' ? `<span class="clock" data-since="${g.since || ''}">${since(g.since)}</span><span class="pill live"><span class="dot"></span>Live</span>` : '<span class="pill called" style="margin-left:auto">Called</span>'}</header>
     <div class="cm" style="--c:${c}"><i></i>${esc(g.cat)}${g.round ? ' · ' + esc(g.round) : ''} · ${esc(g.no)}</div>${row(g.t1, 'a')}${row(g.t2, 'b')}
-    ${g.s === 'playing' && !L ? '<div class="foot">Score shows when the umpire starts scoring</div>' : g.s === 'called' ? '<div class="foot">Players are on their way</div>' : ''}</div>`;
+    ${g.s === 'playing' && !L ? '<div class="foot">Score is posted after the game</div>' : g.s === 'called' ? '<div class="foot">Players are on their way</div>' : ''}</div>`;
 }
 
 function renderScores() {
@@ -669,6 +700,71 @@ function renderPlayoffs() {
   return h + list.map(b => bracket(b, i)).join('');
 }
 
+/* ---- rules: fixed text, needs no event data ---- */
+const renderRules = () => `<article class="rules-page">
+  <div class="sec-h"><h2>Tournament rules</h2><span class="n">Pool play Dec 11–12 · Playoffs Dec 13</span></div>
+  <ul class="facts anim-in">
+    <li><b>4</b>pool games, a new partner each game</li>
+    <li><b>11</b>points to win, no deuce</li>
+    <li><b>15 min</b>time limit per game</li>
+    <li><b>1:30</b>to get to your court and warm up</li>
+  </ul>
+  <section class="rule anim-in"><h3>1. Rotating partner</h3><ul>
+    <li>You compete as an <b>individual</b>. You play 4 pool games, each with a <b>different partner</b>.</li>
+    <li>The system assigns partners and opponents, avoiding repeat meetings as much as possible.</li>
+    <li>You and your partner get the same result and score, but each is recorded under your own name.</li>
+    <li>Example: you and Ana win 11–7. You each get 1 win, 11 points and a +4 point difference.</li>
+  </ul></section>
+  <section class="rule anim-in"><h3>2. Bracketing</h3><ul>
+    <li>Categories with <b>more than 32 players</b> are divided into pools. The rest play as one group.</li>
+    <li>You are ranked only against players in your own pool or group.</li>
+  </ul></section>
+  <section class="rule anim-in"><h3>3. Point system</h3><ul>
+    <li>The first team to <b>11 points</b> wins. <b>No deuce:</b> at 10–10, the first team to reach 11 wins.</li>
+    <li>The time limit is <b>15 minutes</b>. When time runs out, the team ahead wins.</li>
+    <li>If the score is tied when time runs out, play <b>sudden death</b>: whoever wins the next rally wins the game, even if they are not the serving team.</li>
+  </ul></section>
+  <section class="rule anim-in"><h3>4. When you are called</h3><ul>
+    <li>You have <b>1 minute 30 seconds</b> to get to your court and warm up. This includes the coin toss and choosing sides.</li>
+    <li>After that, the 15-minute timer starts <b>automatically</b>.</li>
+  </ul></section>
+  <section class="rule anim-in"><h3>5. Rankings</h3>
+    <p>Players are ranked on their own results across all 4 pool games, in this order:</p>
+    <ol><li><b>Most wins</b></li><li><b>Total points won</b></li><li><b>Point difference</b> (points won minus points conceded)</li><li><b>Coin toss</b> by the committee, in front of the tied players</li></ol>
+    <p>Head-to-head is not used because partners change every game.</p>
+  </section>
+  <section class="rule anim-in"><h3>6. Playoffs</h3>
+    <p>The top players from pool play are paired into teams for a <b>single-elimination</b> bracket on December 13.</p>
+    <h4>Scoring</h4><ul>
+      <li>Same as pool play: first to 11, no deuce.</li>
+      <li><b>Final: first to 15, no deuce.</b></li>
+    </ul>
+    <h4>Who advances</h4>
+    <table><thead><tr><th>Category</th><th>Advance</th><th>Starts at</th></tr></thead><tbody>
+      <tr><td>Low Intermediate Men</td><td>Top 8 per pool</td><td>Quarterfinals</td></tr>
+      <tr><td>High Intermediate Men</td><td>Top 8 per pool</td><td>Quarterfinals</td></tr>
+      <tr><td>Low Intermediate Women</td><td>Top 8 per pool</td><td>Quarterfinals</td></tr>
+      <tr><td>Advanced Men</td><td>Top 8</td><td>Semifinals</td></tr>
+      <tr><td>High Intermediate Women</td><td>Top 8</td><td>Semifinals</td></tr>
+      <tr><td>Legends Women</td><td>Top 8</td><td>Semifinals</td></tr>
+    </tbody></table>
+    <h4>How teams are formed</h4><ul>
+      <li>The highest-ranked player is paired with the lowest-ranked qualifier, so teams are balanced.</li>
+      <li><b>One group:</b> #1 + #8, #2 + #7, #3 + #6, #4 + #5.</li>
+      <li><b>Two pools:</b> partners come from opposite pools: A1 + B8, B1 + A8, A2 + B7, B2 + A7, A3 + B6, B3 + A6, A4 + B5, B4 + A5.</li>
+      <li>Playoff partners are <b>fixed</b> and cannot be swapped.</li>
+      <li>Pairings are posted after the last pool game on December 12.</li>
+    </ul>
+    <h4>If a qualified player can’t play</h4><ul>
+      <li>Before their first playoff game: the next-ranked player in the same pool or group takes their place and partner.</li>
+      <li>After the playoffs start: their team forfeits its next game.</li>
+    </ul>
+  </section>
+  <section class="rule anim-in"><h3>7. Player attendance policy</h3>
+    <p>Players who are unable to attend are strongly encouraged to find a replacement. Otherwise, their absence will result in a default loss for both the absent player and their partner in the respective game.</p>
+  </section>
+</article>`;
+
 /* ================= CHROME ================= */
 const dayLabel = (i = S.day) => { const d = EV.days[i]; return d ? (d.label || `Day ${i + 1}`) : ''; };
 const dateShort = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`; };
@@ -677,6 +773,7 @@ function chrome() {
   const cs = cats(); if (S.cat !== 'all' && !cs.includes(S.cat)) S.cat = 'all';
   $('#chips').innerHTML = `<button class="chip" data-cat="all" aria-pressed="${S.cat === 'all'}">All categories</button>` + cs.map(c => `<button class="chip" data-cat="${esc(c)}" style="--c:${color(c)}" aria-pressed="${S.cat === c}"><i></i>${esc(c)}</button>`).join('');
   $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab));
+  $('#bar').classList.toggle('rules', S.tab === 'rules');
   const ti = todayIdx(), live = ti >= 0 ? onCourt(ti).filter(g => g.s === 'playing').length : 0;
   $('#liveBadge').hidden = !live; $('#liveBadge').textContent = live;
   const pill = $('#heroPill'); pill.hidden = ti < 0;
@@ -709,9 +806,10 @@ function heroData() {
 /* full render (tab/day/filter change): entrance motion; refresh(): same view with new data, only changed scores tick */
 function render(enter = true) {
   paintColors();
+  if (!enter && S.tab === 'rules') return chrome();   // fixed text: new scores must not redraw it while someone reads
   const keepX = {}; $$('.bk-scroll', view).forEach(e => { keepX[e.dataset.k] = e.scrollLeft; });
   const before = {}; if (!enter) $$('[data-sc]', view).forEach(e => { before[e.dataset.sc] = e.textContent; });
-  view.innerHTML = S.tab === 'schedule' ? renderSchedule() : S.tab === 'scores' ? renderScores() : renderPlayoffs();
+  view.innerHTML = S.tab === 'rules' ? renderRules() : MSG || (S.tab === 'schedule' ? renderSchedule() : S.tab === 'scores' ? renderScores() : renderPlayoffs());
   $$('.bk-scroll', view).forEach(e => { if (keepX[e.dataset.k]) e.scrollLeft = keepX[e.dataset.k]; });
   chrome();
   if (!MOTION) return;
@@ -738,7 +836,8 @@ setInterval(() => $$('[data-since]').forEach(e => { if (e.dataset.since) e.textC
 function ready() {
   heroData();
   if (!EV.days.length) return;
-  render();
+  MSG = '';
+  render(S.tab !== 'rules');
 }
 
 /* ================= CONTROLS ================= */
@@ -750,13 +849,13 @@ view.addEventListener('toggle', e => { if (e.target.matches('details.earlier')) 
 const hero = $('.hero'), toTop = () => { if (window.scrollY > hero.offsetHeight) window.scrollTo({ top: hero.offsetHeight + 12, behavior: MOTION ? 'smooth' : 'auto' }); };
 $$('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); toTop(); });
 $('.tabs').addEventListener('keydown', e => {
-  const tabs = $$('.tab'), i = tabs.findIndex(t => t.dataset.tab === S.tab), n = e.key === 'ArrowRight' ? (i + 1) % 3 : e.key === 'ArrowLeft' ? (i + 2) % 3 : -1;
+  const tabs = $$('.tab:not([hidden])'), i = tabs.findIndex(t => t.dataset.tab === S.tab), n = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : -1;
   if (n >= 0) { tabs[n].click(); tabs[n].focus(); }
 });
 const q = $('#q'), box = $('#searchBox');
 let qt; q.addEventListener('input', () => { S.q = q.value; box.classList.toggle('has', !!q.value); clearTimeout(qt); qt = setTimeout(render, 160); });
 $('.clear', box).onclick = () => { q.value = ''; S.q = ''; box.classList.remove('has'); render(); q.focus(); };
-$('#findBtn').onclick = () => { window.scrollTo({ top: hero.offsetHeight + 12, behavior: MOTION ? 'smooth' : 'auto' }); setTimeout(() => q.focus({ preventScroll: true }), MOTION ? 450 : 0); };
+$('#findBtn').onclick = () => { if (S.tab === 'rules') $('.tab').click();window.scrollTo({ top: hero.offsetHeight + 12, behavior: MOTION ? 'smooth' : 'auto' }); setTimeout(() => q.focus({ preventScroll: true }), MOTION ? 450 : 0); };
 function movePill() { const t = $(`.tab[data-tab="${S.tab}"]`), p = $('.tab-pill'); p.style.left = t.offsetLeft + 'px'; p.style.width = t.offsetWidth + 'px'; }
 addEventListener('resize', movePill);
 movePill();
@@ -896,6 +995,7 @@ function useDemo() {
   }, 2600);
 }
 
+if (S.tab === 'rules') render();
 load().catch(err => { console.error(err); fail('Can’t load the event', 'Reload the page to try again.'); });
 </script>
 </body>
