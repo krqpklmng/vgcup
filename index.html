@@ -233,6 +233,8 @@ th:nth-child(2){text-align:left;width:auto}
 td{padding:10px 12px;border-top:1px solid var(--line);text-align:right}
 td:nth-child(2){text-align:left;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
 td:first-child{color:var(--muted);font-weight:700}
+.stand th:not(:nth-child(2)),.stand td:not(:nth-child(2)){padding-left:6px;padding-right:10px}
+.stand th:not(:nth-child(2)){width:42px}.stand th:first-child{width:34px}
 tr.top td:first-child{color:var(--green-2)}
 tr.hit td{background:#F6FBDB}
 .pos{color:var(--green-2);font-weight:700}.neg{color:var(--red);font-weight:700}
@@ -649,8 +651,8 @@ function renderScores() {
   h += `<div class="sec-h"><h2>Standings</h2><span class="n">${esc(dayLabel())} · ranked like the ATMOS leaderboard</span></div>`;
   h += groups.length ? `<div class="stand">${groups.map(g => { const cat = String(g.name).split(' | ')[0];
     return `<table class="anim-in"><caption style="--c:${color(cat)}"><i></i>${esc(g.name.replace(' | ', ' · '))}</caption>
-      <thead><tr><th>#</th><th>${esc(g.kind || 'Team')}</th><th>W</th><th>L</th><th>+/−</th></tr></thead><tbody>
-      ${g.rows.map(r => `<tr class="${r.r === 1 ? 'top' : ''} ${namesHit([r.n]) ? 'hit' : ''}"><td>${r.r ?? ''}</td><td>${hl(r.n)}</td><td>${r.w ?? 0}</td><td>${r.l ?? 0}</td><td class="${r.pd > 0 ? 'pos' : r.pd < 0 ? 'neg' : ''}">${r.pd > 0 ? '+' : ''}${r.pd ?? 0}</td></tr>`).join('')}
+      <thead><tr><th>#</th><th>${esc(g.kind || 'Team')}</th><th>W</th><th>L</th><th title="Total points won">Pts</th><th>+/−</th></tr></thead><tbody>
+      ${g.rows.map(r => `<tr class="${r.r === 1 ? 'top' : ''} ${namesHit([r.n]) ? 'hit' : ''}"><td>${r.r ?? ''}</td><td>${hl(r.n)}</td><td>${r.w ?? 0}</td><td>${r.l ?? 0}</td><td>${r.pf ?? 0}</td><td class="${r.pd > 0 ? 'pos' : r.pd < 0 ? 'neg' : ''}">${r.pd > 0 ? '+' : ''}${r.pd ?? 0}</td></tr>`).join('')}
       </tbody></table>`; }).join('')}</div>` : `<div class="empty anim-in"><b>No standings yet</b>They fill in as games finish.</div>`;
   return h;
 }
@@ -961,10 +963,10 @@ function useDemo() {
     });
     const groups = [];
     cs.forEach(c => ['A', 'B'].forEach(p => {
-      const rows = {}; games.filter(g => g.cat === c && g.pool === p).forEach(g => [g.t1, g.t2].forEach(t => rows[t.join(' & ')] ||= { n: t.join(' & '), gp: 0, w: 0, l: 0, pd: 0 }));
+      const rows = {}; games.filter(g => g.cat === c && g.pool === p).forEach(g => [g.t1, g.t2].forEach(t => rows[t.join(' & ')] ||= { n: t.join(' & '), gp: 0, w: 0, l: 0, pf: 0, pd: 0 }));
       games.filter(g => g.cat === c && g.pool === p && st[g.no] && st[g.no].s === 'done').forEach(g => { const e = st[g.no], A = rows[g.t1.join(' & ')], B = rows[g.t2.join(' & ')];
-        A.gp++; B.gp++; A.pd += e.a - e.b; B.pd += e.b - e.a; (e.a > e.b ? A : B).w++; (e.a > e.b ? B : A).l++; });
-      groups.push({ name: `${c} | Pool ${p}`, kind: 'Pair', rows: Object.values(rows).sort((a, b) => b.w - a.w || b.pd - a.pd).map((r, k) => ({ ...r, r: k + 1 })) });
+        A.gp++; B.gp++; A.pf += e.a; B.pf += e.b; A.pd += e.a - e.b; B.pd += e.b - e.a; (e.a > e.b ? A : B).w++; (e.a > e.b ? B : A).l++; });
+      groups.push({ name: `${c} | Pool ${p}`, kind: 'Pair', rows: Object.values(rows).sort((a, b) => b.w - a.w || b.pf - a.pf || b.pd - a.pd).map((r, k) => ({ ...r, r: k + 1 })) });
     }));
     return { sch: { courts: 6, minutes: 20, startMin: 480, break: { beforeNo: games[18].no, atMin: 480 + 3 * 22, minutes: 30 }, games: games.map(({ pool, ...g }) => g) }, st: { games: st }, bd: { groups, playoffs: [] }, ump };
   };
