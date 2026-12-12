@@ -225,7 +225,8 @@ details.earlier .grid{margin-top:6px}
 @keyframes flash{from{background:#F1F9C4}}
 .stand{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px 12px}
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14px;table-layout:fixed}
-caption{text-align:left;font-weight:700;padding:0 2px 8px;display:flex;gap:8px;align-items:center}
+caption{text-align:left;font-weight:700;padding:0 2px 8px}
+caption span{display:flex;gap:8px;align-items:center}
 caption i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
 th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:right;padding:10px 12px;background:var(--tint-2);width:46px}
 th:first-child{width:38px}
@@ -641,16 +642,19 @@ function courtCard(n, g) {
     ${g.s === 'playing' && !L ? '<div class="foot">Score is posted after the game</div>' : g.s === 'called' ? '<div class="foot">Players are on their way</div>' : ''}</div>`;
 }
 
+/* "Low Int | Women | Pool A" -> "Low Int | Women" (the category is everything before the last ' | ') */
+const grpCat = n => { n = String(n); const i = n.lastIndexOf(' | '); return i < 0 ? n : n.slice(0, i); };
+
 function renderScores() {
   const x = day(), oc = onCourt(), n = Math.max(+(x.sch && x.sch.courts) || 0, ...oc.map(g => +g.c || 0));
   let h = `<div class="sec-h"><h2>Courts</h2><span class="n">${esc(dayLabel())}${todayIdx() === S.day ? ' · live' : ''}</span></div>`;
   const shown = oc.filter(g => inCat(g.cat) || !g.cat);
   if (todayIdx() !== S.day && !oc.length) h += `<div class="empty anim-in"><b>${S.day < todayIdx() || EV.days[S.day].date < TODAY ? 'This day is finished' : 'Not started yet'}</b>Courts are live on the day itself. Standings are below.</div>`;
   else h += `<div class="courts">${Array.from({ length: n }, (_, k) => k + 1).filter(c => S.cat === 'all' || shown.some(g => g.c === c)).map(c => courtCard(c, oc.find(g => g.c === c))).join('') || '<div class="empty">No games of this category on court right now.</div>'}</div>`;
-  const groups = ((x.bd && x.bd.groups) || []).filter(g => inCat(String(g.name).split(' | ')[0]) && (g.rows || []).length);
+  const groups = ((x.bd && x.bd.groups) || []).filter(g => inCat(grpCat(g.name)) && (g.rows || []).length);
   h += `<div class="sec-h"><h2>Standings</h2><span class="n">${esc(dayLabel())} · ranked like the ATMOS leaderboard</span></div>`;
-  h += groups.length ? `<div class="stand">${groups.map(g => { const cat = String(g.name).split(' | ')[0];
-    return `<table class="anim-in"><caption style="--c:${color(cat)}"><i></i>${esc(g.name.replace(' | ', ' · '))}</caption>
+  h += groups.length ? `<div class="stand">${groups.map(g => { const cat = grpCat(g.name);
+    return `<table class="anim-in"><caption style="--c:${color(cat)}"><span><i></i>${esc(String(g.name).split(' | ').join(' · '))}</span></caption>
       <thead><tr><th>#</th><th>${esc(g.kind || 'Team')}</th><th>W</th><th>L</th><th title="Total points won">Pts</th><th>+/−</th></tr></thead><tbody>
       ${g.rows.map(r => `<tr class="${r.r === 1 ? 'top' : ''} ${namesHit([r.n]) ? 'hit' : ''}"><td>${r.r ?? ''}</td><td>${hl(r.n)}</td><td>${r.w ?? 0}</td><td>${r.l ?? 0}</td><td>${r.pf ?? 0}</td><td class="${r.pd > 0 ? 'pos' : r.pd < 0 ? 'neg' : ''}">${r.pd > 0 ? '+' : ''}${r.pd ?? 0}</td></tr>`).join('')}
       </tbody></table>`; }).join('')}</div>` : `<div class="empty anim-in"><b>No standings yet</b>They fill in as games finish.</div>`;

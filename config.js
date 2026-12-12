@@ -11,5 +11,6 @@ export default {
      Left empty, the page shows sample data on your computer, and "not set up yet" once published. */
   firebase: {
     atmos1: { projectId: 'atmos1-de74a', apiKey: 'AIzaSyCupkYOlxAvsJ4ZihmP4WxJ_zLVYbRdqZ0' },
+    atmos2: { projectId: 'atmos2-551ba', apiKey: 'AIzaSyDMjJQL1rJB6t5szQW1afgnbZ6xd7yUDmw' },
   },
 };
