@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VG Cup Randomizer · Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F3EC;--paper:#fff;--ink:#0F2219;--muted:#5F6F66;--line:#E2E3D8;--green:#0A4630;--green2:#0d5a3e;--tint:#E4EFE6;--ball:#D7F04A;--ball-ink:#273000;--red:#A0463A;
+    --display:"Big Shoulders Display",Impact,sans-serif;--body:"Figtree",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#dcdcd3;color:var(--ink);font:15px/1.4 var(--body)}
+  .tabs{display:flex;gap:8px;padding:14px 20px;background:var(--ink);position:sticky;top:0;z-index:5;align-items:center;flex-wrap:wrap}
+  .tabs b{color:#fff;font-family:var(--display);font-size:22px;letter-spacing:.04em;margin-right:12px}
+  .tabs button{font:600 14px var(--body);padding:8px 14px;border-radius:999px;border:1px solid #3a4a41;background:transparent;color:#cfd8d2;cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--ball);color:var(--ball-ink);border-color:var(--ball)}
+  .tabs .note{color:#93a39a;font-size:13px;margin-left:auto}
+  .stage{padding:24px;display:none}
+  .stage.on{display:block}
+  .cap{max-width:1280px;margin:0 auto 10px;color:var(--muted);font-size:13px}
+  .cap code{background:#fff;padding:2px 6px;border-radius:4px}
+
+  /* ---------- TV (16:9) ---------- */
+  .tv{max-width:1280px;margin:0 auto;aspect-ratio:16/9;background:radial-gradient(120% 90% at 20% 0%,#0f5c40 0%,var(--green) 45%,#06301f 100%);border-radius:14px;overflow:hidden;position:relative;color:#fff;
+      display:grid;grid-template-columns:1fr 300px;grid-template-rows:auto 1fr;container-type:inline-size}
+  .tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.025) 79px 80px);pointer-events:none}
+  .tv header{grid-column:1/-1;display:flex;align-items:center;gap:1.4cqw;padding:2.2cqw 3cqw 0}
+  .tv header .logo{font:900 3.2cqw/1 var(--display);letter-spacing:.02em}
+  .tv header .logo span{color:var(--ball)}
+  .tv header .sub{font:600 1.1cqw var(--body);letter-spacing:.22em;text-transform:uppercase;color:#a9c8b6;border-left:2px solid #2d7556;padding-left:1.4cqw}
+  .tv header .prog{margin-left:auto;display:flex;gap:.6cqw}
+  .tv header .prog i{width:2.6cqw;height:.55cqw;border-radius:9px;background:#245e46}
+  .tv header .prog i.done{background:var(--ball)}
+  .tv header .prog i.now{background:#fff}
+  .main{padding:1.2cqw 3cqw 2.4cqw;display:flex;flex-direction:column;min-height:0}
+  .team{font:900 7.2cqw/0.9 var(--display);letter-spacing:.01em;margin:0 0 1.4cqw;display:flex;align-items:baseline;gap:1.4cqw}
+  .team small{font:600 1.2cqw var(--body);letter-spacing:.2em;color:#a9c8b6;text-transform:uppercase}
+  .slots{display:grid;grid-template-rows:repeat(6,1fr);gap:.7cqw;flex:1;min-height:0}
+  .slot{display:grid;grid-template-columns:15cqw 1fr;align-items:center;border-radius:1cqw;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);overflow:hidden;position:relative;transition:background .3s,border-color .3s}
+  .slot .cat{height:100%;display:flex;align-items:center;padding:0 1.4cqw;font:700 1.15cqw var(--body);letter-spacing:.12em;text-transform:uppercase;color:#a9c8b6;border-right:1px solid rgba(255,255,255,.08);gap:.8cqw}
+  .slot .cat i{width:.7cqw;height:.7cqw;border-radius:50%;background:var(--c)}
+  .slot .reel{height:100%;position:relative;overflow:hidden;padding:0 2cqw;
+      -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+  .slot .strip{position:absolute;left:2cqw;right:2cqw;top:0}
+  .slot .strip div{display:flex;align-items:center;font:900 3.3cqw/1 var(--display);letter-spacing:.01em;white-space:nowrap}
+  .slot.wait .reel::before{content:"—";position:absolute;inset:0;display:flex;align-items:center;padding-left:2cqw;font:900 3cqw var(--display);color:#2e6a51}
+  .slot.spin{background:rgba(215,240,74,.10);border-color:var(--ball)}
+  .slot.spin .cat{color:var(--ball)}
+  .slot.done .strip div{color:#fff}
+  .slot.hit{animation:hit .7s ease-out}
+  @keyframes hit{0%{box-shadow:0 0 0 0 rgba(215,240,74,.9)}100%{box-shadow:0 0 0 1.6cqw rgba(215,240,74,0)}}
+  .slot .tag{position:absolute;right:1.4cqw;top:50%;transform:translateY(-50%);font:700 .95cqw var(--body);letter-spacing:.16em;padding:.4cqw .8cqw;border-radius:99px;background:var(--ball);color:var(--ball-ink)}
+  aside.side{background:rgba(0,0,0,.18);padding:1.2cqw 1.8cqw 2.4cqw;display:flex;flex-direction:column;gap:1cqw;border-left:1px solid rgba(255,255,255,.07)}
+  aside.side h4{margin:0;font:700 .95cqw var(--body);letter-spacing:.2em;color:#a9c8b6;text-transform:uppercase}
+  .mini{background:rgba(255,255,255,.06);border-radius:.8cqw;padding:.9cqw 1.1cqw}
+  .mini b{font:900 1.9cqw var(--display);display:block;margin-bottom:.3cqw;color:var(--ball)}
+  .mini p{margin:0;font-size:.95cqw;line-height:1.5;color:#dfe9e3}
+  .mini.empty{border:1px dashed #2e6a51;background:none;color:#5d8f77;font:900 1.9cqw var(--display);padding:1.1cqw}
+  /* final */
+  .final{grid-column:1/-1;padding:1cqw 3cqw 2.6cqw;display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:1.4cqw}
+  .fcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:1.2cqw;padding:1.6cqw;display:flex;flex-direction:column}
+  .fcard b{font:900 3.4cqw/1 var(--display);color:var(--ball);margin-bottom:1cqw}
+  .fcard div{padding:.65cqw 0;border-top:1px solid rgba(255,255,255,.08)}
+  .fcard div small{display:block;font:700 .8cqw var(--body);letter-spacing:.16em;color:#a9c8b6;text-transform:uppercase}
+  .fcard div span{font:700 1.45cqw var(--display);letter-spacing:.02em}
+
+  /* ---------- Settings ---------- */
+  .set{max-width:1180px;margin:0 auto;background:var(--bg);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .set .top{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+  .set .top b{font:900 24px var(--display);color:var(--green)}
+  .set .top .live{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .set .top .live i{width:8px;height:8px;border-radius:50%;background:#2fa36b}
+  .set .grid{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 10px;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+  .row:first-of-type{border-top:0}
+  .row span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+  .btn{font:600 14px var(--body);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn.big{width:100%;padding:16px;font-size:17px;background:var(--ball);color:var(--ball-ink);border-color:#bfd63a;font-weight:700}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;padding:9px;border:0;background:#fff;font:600 14px var(--body);cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--green);color:#fff}
+  .drop{border:1.5px dashed #c5c8b8;border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px}
+  .drop b{display:block;color:var(--ink);font-size:14px}
+  .tteam{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .tteam h2{margin:0;font:900 34px var(--display);color:var(--green)}
+  .chips{display:flex;gap:6px}
+  .chips span{font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:var(--tint);color:var(--green)}
+  .chips span.now{background:var(--ball);color:var(--ball-ink)}
+  .srow{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .srow .c{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .srow .c i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+  .srow .n{font:700 19px var(--body)}
+  .srow .n.wait{color:#b3b8ad;font-weight:500}
+  .srow .n.next{color:var(--green)}
+  .teams-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  .tl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;background:#fafaf6}
+  .tl b{font:900 20px var(--display);color:var(--green)}
+  .muted{color:var(--muted);font-size:13px}
+  .pop{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fffef5;border-color:#e6e2b8}
+  .pop h4{margin:0 0 6px;font-size:15px}
+  .gate{max-width:1180px;margin:0 auto;background:var(--bg);border-radius:14px;height:420px;display:grid;place-items:center;border:1px solid var(--line)}
+  .gate .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;width:340px;text-align:center}
+  .gate .box b{font:900 30px var(--display);color:var(--green)}
+  .gate input{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);font:600 20px var(--body);text-align:center;letter-spacing:.3em;margin:16px 0 10px}
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <b>VG CUP RANDOMIZER · MOCKUP</b>
+  <button data-s="tv1" aria-pressed="true">TV · drawing</button>
+  <button data-s="tv2" aria-pressed="false">TV · all teams</button>
+  <button data-s="gate" aria-pressed="false">Settings · passcode</button>
+  <button data-s="set" aria-pressed="false">Settings · operator</button>
+  <span class="note">Sample: real names from Players.xlsx, made-up teams</span>
+</nav>
+
+<!-- TV drawing -->
+<section class="stage on" id="tv1">
+  <p class="cap"><code>vgcup.online/tv</code> · Team 2: LI Men and LI Women are done, HI Men is spinning. Press <b>▶ Replay</b> to see the spin.
+    <button class="btn" id="replay" style="padding:4px 10px;margin-left:8px">▶ Replay</button></p>
+  <div class="tv">
+    <header>
+      <div class="logo">VG <span>CUP</span> 2026</div>
+      <div class="sub">Team Draw</div>
+    </header>
+    <div class="main">
+      <div class="team">TEAM 2 <small>Pick 3 of 6</small></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <aside class="side">
+      <h4>Teams so far</h4>
+      <div class="mini"><b>TEAM 1</b><p>Ace Hernandez · Rachel Ray Agaton<br>Kenth Erazo · Irish Rodriguez<br>Gab Asturias · Cherry Luzon</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- TV final -->
+<section class="stage" id="tv2">
+  <p class="cap"><code>vgcup.online/tv</code> · Operator presses “Show all teams”: every team drawn so far on one screen. The grid fits any number of teams.</p>
+  <div class="tv" style="grid-template-columns:1fr">
+    <header>
+      <div class="logo">VG <span>CUP</span> 2026</div>
+      <div class="sub">Team Draw · Final</div>
+    </header>
+    <div class="final" id="final"></div>
+  </div>
+</section>
+
+<!-- Gate -->
+<section class="stage" id="gate">
+  <p class="cap"><code>vgcup.online/teamsettings</code> · One field. Behind it, this is the password of a shared account that can only write to the randomizer.</p>
+  <div class="gate"><div class="box">
+    <b>Team Draw Settings</b>
+    <p class="muted" style="margin:4px 0 0">VG Cup 2026</p>
+    <input type="password" value="dec2026" aria-label="Passcode">
+    <button class="btn pri" style="width:100%">Enter</button>
+  </div></div>
+</section>
+
+<!-- Settings -->
+<section class="stage" id="set">
+  <p class="cap"><code>vgcup.online/teamsettings</code> · The operator sets the pace: one press = one category spins on the TV.</p>
+  <div class="set">
+    <div class="top"><b>Team Draw</b><span class="muted">VG Cup 2026</span><span class="live"><i></i>Connected · TV in sync</span></div>
+    <div class="grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Players</h3>
+          <div class="drop"><b>Players.xlsx</b>195 players · uploaded 9:41 AM<br><a href="#" style="color:var(--green)">Replace file</a></div>
+          <div class="row"><span>Low Int Men</span><span>64 · 2 drawn</span></div>
+          <div class="row"><span>Low Int Women</span><span>35 · 2 drawn</span></div>
+          <div class="row"><span>High Int Men</span><span>42 · 1 drawn</span></div>
+          <div class="row"><span>High Int Women</span><span>16 · 1 drawn</span></div>
+          <div class="row"><span>Advanced</span><span>24 · 1 drawn</span></div>
+          <div class="row"><span>Legends Women</span><span>14 · 1 drawn</span></div>
+        </div>
+        <div class="card">
+          <h3>Teams</h3>
+          <div class="row"><span>Complete</span><span>1</span></div>
+          <div class="row"><span>Possible</span><span>up to 14</span></div>
+          <p class="muted" style="margin:8px 0 0">No fixed number. Keep drawing until you have enough. 14 is the limit because Legends Women has 14 players.</p>
+        </div>
+        <div class="card">
+          <h3>TV</h3>
+          <button class="btn" style="width:100%;margin-bottom:8px">Show all teams</button>
+          <button class="btn ghost" style="width:100%;color:var(--red)">Reset draw…</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tteam"><h2>TEAM 2</h2><div class="chips"><span>T1 ✓</span><span class="now">T2</span></div></div>
+        <div class="srow"><span class="c" style="--c:#2a7de1"><i></i>Low Int Men</span><span class="n">Pedro Soto</span><button class="btn">Replace</button></div>
+        <div class="srow"><span class="c" style="--c:#e05a8a"><i></i>Low Int Women</span><span class="n">Faye Casapao</span><button class="btn">Replace</button></div>
+        <div class="srow"><span class="c" style="--c:#1f9d6b"><i></i>High Int Men</span><span class="n next">On TV now — spinning…</span><span></span></div>
+        <div class="srow"><span class="c" style="--c:#b76ad8"><i></i>High Int Women</span><span class="n wait">Not yet</span><span></span></div>
+        <div class="srow"><span class="c" style="--c:#e0892a"><i></i>Advanced</span><span class="n wait">Not yet</span><span></span></div>
+        <div class="srow"><span class="c" style="--c:#c9a227"><i></i>Legends Women</span><span class="n wait">Not yet</span><span></span></div>
+        <button class="btn big" style="margin-top:14px" disabled>Draw: High Int Women →</button>
+        <p class="muted" style="text-align:center;margin:6px 0 0">The button unlocks when the TV stops spinning. After Legends, it becomes “Start Team 3 →”.</p>
+
+        <div class="pop">
+          <h4>Replace Faye Casapao? (Low Int Women)</h4>
+          <p class="muted" style="margin:0 0 10px">Low Int Women spins again on the TV. She is left out of this slot’s re-draw, but she goes back to the pool and can be drawn for a later team.</p>
+          <button class="btn pri">Draw a replacement</button> <button class="btn">Cancel</button>
+        </div>
+
+        <div class="teams-list">
+          <div class="tl"><b>TEAM 1</b><br>Ace Hernandez · Rachel Ray Agaton · Kenth Erazo · Irish Rodriguez · Gab Asturias · Cherry Luzon</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const L = {"Low Int Men": ["Ace Hernandez", "Aljon Soco", "Andre Louis See", "Androlito Agutaya", "Angello Charlton Evann Salvatierra", "Antonio Wilfredo III Perez", "Ariel Gaa", "Aries Miña", "Carl Roduard Macaraeg", "Chad Romin", "Chester Martinez", "Christian Catly", "Conrad Jayvee Dakis", "Cris Carriaga", "Daniel De Castro", "Donju Joya", "Edgard Laurenz Geronimo", "Elmer Populi", "Froilan De Castro", "Gel Tiquia", "Godfrey Salcedo", "Ivann Beredo", "Japhet Gagwis", "Jason Cartas", "Jason Manondo", "Jayson Guro", "Jeffrey Reyes", "Jerome Cabrera", "Jerry Tanyag", "John Alfred Manuel", "John Atienza", "John Elmer Manibo", "John Michael Mendoza", "Jorge Alda", "Josh Bernard Matrio", "Joshua Amorado", "Julius", "Justine Ejay Moscosa", "Kim Gomez", "King Paulo Bukid", "Lorenzo Ambay", "Mac Arenillo", "Mark Arjoe Abac", "Mark Brian Bathan", "Mharvin Mañibo", "Nikko Acedera", "Nikko Amorado", "Niko Schmid", "Oyo Roldan", "Patrick Aquino", "Patrick Joemar Romero", "Pedro Soto", "Ralph Ian Godoy", "Ralph Jhon Bajita", "Raymand Paolo Amarillo", "Reu Pineda", "Reynold Gaba", "Rhen Mark Watiwat", "Ricky Tupas", "Ronel Kaw", "Sherwin Sales", "Warren Dulce", "Wen Gasmeña", "William Abas"], "Low Int Women": ["Alaissa Zamora", "Alona Malubay", "Althea Lou Moraleda", "Anika Jeyn Faigmane", "Annielyn Morales", "April Cajoles", "Charlaine Zulueta", "Faye Casapao", "Faye Gelena", "Gerrie Mae Garcia", "Jamelle Vasquez", "Jean Macalalad", "Jenes Nicole Selosa", "Jilianne Chelsi Fieldad", "Jobelle Laureta", "Joyce Baculo", "Kim Miyaishi", "Lei Ann Aizy Macaraig", "Ma. Denielle Rosales", "Mabel Romasanta", "Marah Cristine Bautista", "Maria Corazon Garillo", "Marian Albo", "Marian Aquino", "Marie Claire Rodriguez", "Marry Cleer Flores", "Merlin Candava", "Michelle Alicaway", "Rachel Ray Agaton", "Rocelle Baxa", "Rome Mina Rivera", "Sandrine Mische Ylagan", "Santina Gabrielle Favila", "Sherlyn Ylagan", "Tricia Reyes"], "High Int Men": ["Allan Abag", "Allen James Dinglasan", "Andrew Rey Carriaga", "Antony Paderes", "Cary Mendoza", "Chris Joseph Miralles", "Christopher Fortus", "Craven John Insular", "Cris Goyagoy", "Daniel Doong", "Dave Bonsol", "Fritz Amante", "Glen Nizal", "Ismael Reyes", "Jade Vasquez", "Jan Arvie Sena", "Jan Emman Knowell Peña", "Janssen Edward Badillo", "Jedro Vasquez", "Jerico Rolloque", "John Aerol Jabat", "John Arfe Acuzar", "John Cromwell Recto", "John Lee Dela Cruz", "John Lhester Merlan", "John Paul Abilar", "John Ralph Mendoza", "John Vernon Prado", "Jovan Mazon", "Karlos Beredo", "Ken Joseph Caringal", "Ken Paul Caringal", "Kenth Erazo", "King Ilagan", "Lance Ryan Neria", "Leo Edwin James Adeva", "Mark Roby Atienza", "Max Closa", "Neil Adriann Cahilig", "Owen Oliver", "Rex Caspe", "Roy Marvin Albo"], "High Int Women": ["Agatha Dominique Moraleda", "Beverly Arellano", "Celine Camile Gonzales", "Danix Acedera", "Dazzel Flor Abilar", "Gemma Carriaga", "Hyacinth Elaine Zamora", "Irish Rodriguez", "Janine Mae Muje", "Jennifer Caey Cabral", "Kianapatrice Leuterio", "Maricar Cacay", "Princess Medida", "Reezle Ann Carriaga", "Shantelle Santos", "Yeng Mamaril"], "Advanced": ["Allan Fiedacan", "Carl Nikko Baldonado", "Carmelo Pena", "Christian Flores", "Cristian Cardiño", "Daniel Fortus", "Darrel Marquez", "Gab Asturias", "Gefferson Cebreros", "Gerard Marc Martinez", "Gilbert Peralta", "Harvey Ecker Zamora", "Ian Czeasar Ada", "Jose Martin Buenaventura", "Kevin Enriquez", "Mark Carlsen", "Medonito Magaling", "Merill Legaspi", "Mikhail Relova", "Paul Christian Fiedacan", "Policarpio Edmund Abas", "Raymond Garque", "Renan Avelle Masongsong", "Romell Malubay"], "Legends Women": ["Annaliza Gubi", "Cherry Luzon", "Daisy Tiquia", "Ellen Fortunato", "Jenny Rose Legaspi", "JV Zuño", "Keith Panahon", "Loveville Benter", "Marisa Manes", "Mhars Flores", "Rodalyn Tanyag", "Ronalee Leachon", "Tara Ann Santos", "Zyries Atienza"]};
+const CATS = [['Low Int Men','#2a7de1','LI Men'],['Low Int Women','#e05a8a','LI Women'],['High Int Men','#1f9d6b','HI Men'],['High Int Women','#b76ad8','HI Women'],['Advanced','#e0892a','Advanced'],['Legends Women','#c9a227','Legends']];
+const team2 = ['Pedro Soto','Faye Casapao','Jedro Vasquez',null,null,null];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const slots = document.getElementById('slots');
+
+function build(spinIdx){
+  slots.innerHTML = CATS.map(([c,col,short],i)=>{
+    const st = i<spinIdx ? 'done' : i===spinIdx ? 'spin' : 'wait';
+    return `<div class="slot ${st}" data-i="${i}"><div class="cat" style="--c:${col}"><i></i>${short}</div><div class="reel">${st!=='wait'?`<div class="strip"><div>${team2[i]}</div></div>`:''}</div></div>`;
+  }).join('');
+  slots.querySelectorAll('.strip div').forEach(d=>d.style.height=slots.querySelector('.reel').clientHeight+'px');
+}
+function spin(i){
+  build(i);
+  const el = slots.children[i], reel = el.querySelector('.reel'), h = reel.clientHeight;
+  const names = Array.from({length:34},()=>pick(L[CATS[i][0]])); names.push(team2[i]);
+  const strip = el.querySelector('.strip');
+  strip.innerHTML = names.map(n=>`<div style="height:${h}px">${n}</div>`).join('');
+  strip.animate([{transform:'translateY(0)'},{transform:`translateY(${-(names.length-1)*h}px)`}],
+    {duration:3600,easing:'cubic-bezier(.12,.6,.18,1)',fill:'forwards'}).onfinish=()=>{
+      el.classList.remove('spin');el.classList.add('done','hit');
+    };
+}
+document.getElementById('replay').onclick=()=>spin(2);
+
+document.getElementById('final').innerHTML=[
+  ['Ace Hernandez','Rachel Ray Agaton','Kenth Erazo','Irish Rodriguez','Gab Asturias','Cherry Luzon'],
+  ['Pedro Soto','Faye Casapao','Jedro Vasquez','Yeng Mamaril','Kevin Enriquez','Marisa Manes'],
+  ['Warren Dulce','Jean Macalalad','Owen Oliver','Gemma Carriaga','Darrel Marquez','Tara Ann Santos'],
+  ['Lorenzo Ambay','Mabel Romasanta','King Ilagan','Shantelle Santos','Mark Carlsen','Rodalyn Tanyag']
+].map((t,k,all)=>(document.getElementById('final').style.setProperty('--n',Math.min(all.length,5)),`<div class="fcard"><b>TEAM ${k+1}</b>${t.map((n,i)=>`<div><small>${CATS[i][2]}</small><span>${n}</span></div>`).join('')}</div>`)).join('');
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  if(b.dataset.s==='tv1') setTimeout(()=>spin(2),50);
+});
+addEventListener('load',()=>setTimeout(()=>spin(2),300));
+addEventListener('resize',()=>build(3));
+</script>
+</body>
+</html>

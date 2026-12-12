@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Draw · VG Cup 2026</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../atmos-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@500;600;700&display=swap">
+<!-- TV screen of the team draw. Display only: the operator drives it from ../teamsettings/. ?demo = local test, no Firebase. -->
+<style>
+  :root{--green:#0A4630;--ball:#D7F04A;--ball-ink:#273000;--soft:#a9c8b6;--dim:#2e6a51;
+    --display:"Big Shoulders Display",Impact,sans-serif;--body:"Figtree",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#041f14;overflow:hidden;cursor:none}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;color:#fff;font-family:var(--body);
+    background:radial-gradient(120% 90% at 20% 0%,#0f5c40 0%,var(--green) 45%,#06301f 100%);overflow:hidden;display:flex;flex-direction:column}
+  #stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.025) 119px 120px);pointer-events:none}
+  header{display:flex;align-items:center;gap:28px;padding:44px 58px 0}
+  .logo{font:900 62px/1 var(--display);letter-spacing:.02em}
+  .logo span{color:var(--ball)}
+  .sub{font:600 21px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--soft);border-left:3px solid #2d7556;padding-left:28px}
+  .net{margin-left:auto;font:600 18px var(--body);color:var(--ball);opacity:0;transition:opacity .4s}
+  .net.on{opacity:1}
+  #body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 440px}
+  .main{padding:22px 58px 48px;display:flex;flex-direction:column;min-height:0}
+  .team{font:900 140px/.9 var(--display);margin:0 0 26px;display:flex;align-items:baseline;gap:28px}
+  .team small{font:600 23px var(--body);letter-spacing:.2em;color:var(--soft);text-transform:uppercase}
+  .slots{display:grid;grid-template-rows:repeat(6,1fr);gap:14px;flex:1;min-height:0}
+  .slot{display:grid;grid-template-columns:290px 1fr;align-items:stretch;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);overflow:hidden;position:relative;transition:background .3s,border-color .3s}
+  .slot .cat{display:flex;align-items:center;gap:16px;padding:0 28px;font:700 22px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);border-right:1px solid rgba(255,255,255,.08)}
+  .slot .cat i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+  .reel{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+  .strip{position:absolute;left:40px;right:40px;top:0}
+  .strip div{display:flex;align-items:center;font:900 64px/1 var(--display);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot.wait .strip div{color:var(--dim)}
+  .slot.spin{background:rgba(215,240,74,.10);border-color:var(--ball)}
+  .slot.spin .cat{color:var(--ball)}
+  .slot.hit{animation:hit .8s ease-out}
+  @keyframes hit{0%{box-shadow:0 0 0 0 rgba(215,240,74,.9)}100%{box-shadow:0 0 0 34px rgba(215,240,74,0)}}
+  .tag{position:absolute;right:28px;top:50%;transform:translateY(-50%);font:700 18px var(--body);letter-spacing:.16em;padding:8px 16px;border-radius:99px;background:var(--ball);color:var(--ball-ink)}
+  aside{background:rgba(0,0,0,.18);padding:22px 34px 48px;display:flex;flex-direction:column;gap:18px;border-left:1px solid rgba(255,255,255,.07);min-height:0}
+  aside h4{margin:0;font:700 18px var(--body);letter-spacing:.2em;color:var(--soft);text-transform:uppercase}
+  .mini{background:rgba(255,255,255,.06);border-radius:16px;padding:16px 20px}
+  .mini b{font:900 34px/1 var(--display);display:block;margin-bottom:8px;color:var(--ball)}
+  .mini p{margin:0;font-size:17px;line-height:1.5;color:#dfe9e3}
+  .more{color:var(--soft);font:600 18px var(--body)}
+  .idle{flex:1;display:grid;place-items:center;text-align:center}
+  .idle h1{font:900 220px/.9 var(--display);margin:0;letter-spacing:.01em}
+  .idle h1 span{color:var(--ball)}
+  .idle p{font:600 30px var(--body);letter-spacing:.3em;color:var(--soft);text-transform:uppercase;margin:24px 0 0}
+  .final{flex:1;min-height:0;padding:30px 58px 52px;display:grid;gap:26px;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr}
+  .fcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+  .fcard b{font:900 64px/1 var(--display);color:var(--ball);margin-bottom:12px}
+  .fcard div{padding:11px 0;border-top:1px solid rgba(255,255,255,.08);min-width:0}
+  .fcard small{display:block;font:700 15px var(--body);letter-spacing:.16em;color:var(--soft);text-transform:uppercase}
+  .fcard span{display:block;font:700 30px/1.15 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .final.mid .fcard{padding:18px 22px}.final.mid .fcard b{font-size:44px}.final.mid .fcard div{padding:5px 0}.final.mid .fcard span{font-size:24px}.final.mid .fcard small{font-size:12px}
+  .final.sm .fcard{padding:12px 16px}.final.sm .fcard b{font-size:32px;margin-bottom:4px}.final.sm .fcard div{padding:2px 0}.final.sm .fcard span{font-size:19px}.final.sm .fcard small{display:none}
+  .err{position:absolute;inset:auto 0 30px;text-align:center;font:600 22px var(--body);color:var(--ball)}
+  @media (prefers-reduced-motion:reduce){.slot.hit{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header><div class="logo">VG <span>CUP</span> 2026</div><div class="sub" id="sub">Team Draw</div><div class="net" id="net">Reconnecting…</div></header>
+  <div id="view" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+</div>
+<script type="module">
+import { CATS, SHORT, COLOR, SPIN_MS, currentTeam } from '../teamdraw-logic.js';
+import { openStore } from '../teamdraw-store.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+let state = null, lastSpin = undefined, spinning = null, pending = null;
+const full = t => CATS.every(c => t.slots[c]);
+const names = t => CATS.map(c => t.slots[c]).filter(Boolean).map(esc).join(' · ');
+
+function render() {
+  const s = state, v = $('view');
+  if (!s || !s.teams.length) {
+    $('sub').textContent = 'Team Draw';
+    v.innerHTML = `<div class="idle"><div><h1>TEAM <span>DRAW</span></h1><p>Starting soon</p></div></div>`;
+    return;
+  }
+  if (s.show === 'all') {
+    const n = s.teams.length, cols = n <= 4 ? n : n <= 8 ? 4 : 5;
+    $('sub').textContent = 'Team Draw · All Teams';
+    v.innerHTML = `<div class="final ${n <= 4 ? '' : n <= 8 ? 'mid' : 'sm'}" style="--cols:${cols}">${s.teams.map((t, i) =>
+      `<div class="fcard"><b>TEAM ${i + 1}</b>${CATS.map(c => `<div><small>${SHORT[c]}</small><span>${esc(t.slots[c] || '—')}</span></div>`).join('')}</div>`).join('')}</div>`;
+    return;
+  }
+  const shown = spinning ? spinning.team : currentTeam(s), team = s.teams[shown];
+  const done = CATS.filter(c => team.slots[c] && !(spinning && spinning.cat === c)).length;
+  $('sub').textContent = 'Team Draw';
+  const others = s.teams.map((t, i) => ({ t, i })).filter(x => x.i !== shown && full(x.t)).reverse();
+  v.innerHTML = `<div id="body">
+    <div class="main">
+      <div class="team">TEAM ${shown + 1} <small>${done === 6 ? 'Complete' : `Pick ${Math.min(done + 1, 6)} of 6`}</small></div>
+      <div class="slots">${CATS.map(c => {
+        const sp = spinning && spinning.cat === c, val = team.slots[c];
+        return `<div class="slot ${sp ? 'spin' : val ? 'done' : 'wait'}" data-cat="${esc(c)}"><div class="cat" style="--c:${COLOR[c]}"><i></i>${SHORT[c]}</div>
+          <div class="reel"><div class="strip"><div>${sp ? '' : val ? esc(val) : '—'}</div></div></div>${sp && spinning.replace ? '<span class="tag">REPLACEMENT</span>' : ''}</div>`;
+      }).join('')}</div>
+    </div>
+    <aside><h4>${others.length ? 'Teams so far' : ''}</h4>
+      ${others.slice(0, 5).map(x => `<div class="mini"><b>TEAM ${x.i + 1}</b><p>${names(x.t)}</p></div>`).join('')}
+      ${others.length > 5 ? `<div class="more">+ ${others.length - 5} more</div>` : ''}
+    </aside></div>`;
+  for (const st of v.querySelectorAll('.strip div')) st.style.height = st.closest('.reel').clientHeight + 'px';
+}
+
+function spin(sp) {
+  spinning = sp;
+  render();
+  const slot = $('view').querySelector(`.slot[data-cat="${CSS.escape(sp.cat)}"]`), reel = slot.querySelector('.reel'), strip = slot.querySelector('.strip');
+  const h = reel.clientHeight, pool = (state.pool[sp.cat] || []).filter(n => n !== sp.name);
+  const list = Array.from({ length: reduce ? 0 : 32 }, () => pool[Math.floor(Math.random() * pool.length)] ?? sp.name);
+  list.push(sp.name);
+  strip.innerHTML = list.map(n => `<div style="height:${h}px">${esc(n)}</div>`).join('');
+  const end = () => {
+    spinning = null;
+    if (pending) { state = pending; pending = null; }
+    render();
+    $('view').querySelector(`.slot[data-cat="${CSS.escape(sp.cat)}"]`)?.classList.add('hit');
+  };
+  if (reduce) return setTimeout(end, 600);
+  strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(list.length - 1) * h}px)` }],
+    { duration: SPIN_MS, easing: 'cubic-bezier(.12,.6,.18,1)', fill: 'forwards' }).onfinish = end;
+}
+
+function onState(s, meta) {
+  $('net').classList.toggle('on', !meta.live);
+  const id = s.spin?.id ?? null;
+  if (lastSpin === undefined) { lastSpin = id; state = s; return render(); }   // first load: show as is, no replay
+  if (spinning) { pending = s; return; }
+  state = s;
+  if (id && id !== lastSpin && s.show !== 'all' && s.teams[s.spin.team]) { lastSpin = id; return spin(s.spin); }
+  lastSpin = id;
+  render();
+}
+
+try {
+  const store = await openStore();
+  store.watch(onState, err => { console.warn(err); $('net').textContent = 'Can’t read the draw. Check the connection.'; $('net').classList.add('on'); });
+} catch (e) {
+  console.warn(e);
+  $('view').insertAdjacentHTML('beforeend', '<div class="err">Can’t load the team draw. Check the connection, then reload.</div>');
+}
+</script>
+</body>
+</html>

@@ -25,12 +25,12 @@ async function unzip(buf) {
 const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
 const text = node => all(node, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
 
-/** file: File/Blob. Returns the named sheet as rows of cell texts; blank rows keep their place. */
+/** file: File/Blob. Returns the named sheet (the first sheet when no name is given) as rows of cell texts; blank rows keep their place. */
 export async function readSheet(file, sheetName) {
   const xml = await unzip(await file.arrayBuffer());
   const book = await xml('xl/workbook.xml'), rels = await xml('xl/_rels/workbook.xml.rels');
   if (!book || !rels) throw new Error('This is not an .xlsx file.');
-  const sheet = all(book, 'sheet').find(s => s.getAttribute('name') === sheetName);
+  const sheet = sheetName == null ? all(book, 'sheet')[0] : all(book, 'sheet').find(s => s.getAttribute('name') === sheetName);
   if (!sheet) throw new Error(`The file has no sheet named “${sheetName}”.`);
   const rid = [...sheet.attributes].find(a => a.localName === 'id' && a.prefix).value;
   const target = all(rels, 'Relationship').find(r => r.getAttribute('Id') === rid).getAttribute('Target');

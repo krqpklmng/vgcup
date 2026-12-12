@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Draw Settings · VG Cup 2026</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../atmos-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap">
+<!-- Operator page of the team draw. Drives ../tv/. Logic: ../teamdraw-logic.js, data: ../teamdraw-store.js. ?demo = local test, no Firebase. -->
+<style>
+  :root{--bg:#F4F3EC;--paper:#fff;--ink:#0F2219;--muted:#5F6F66;--line:#E2E3D8;--green:#0A4630;--tint:#E4EFE6;--ball:#D7F04A;--ball-ink:#273000;--red:#A0463A;
+    --display:"Big Shoulders Display",Impact,sans-serif;--body:"Figtree",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+  button,input{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .top b{font:900 26px var(--display);color:var(--green)}
+  .top .live{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .top .live i{width:8px;height:8px;border-radius:50%;background:#2fa36b}
+  .top .live.off i{background:var(--red)}
+  .demo{background:var(--ball);color:var(--ball-ink);font-weight:600;font-size:13px;text-align:center;padding:4px}
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px;max-width:1240px;margin:0 auto}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 10px;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+  .row:first-of-type{border-top:0}
+  .row span:last-child{color:var(--muted);text-align:right}
+  .btn{font-weight:600;font-size:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:42px}
+  .btn:hover:not(:disabled){border-color:#b9bdaf}
+  .btn:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn.warn{color:var(--red)}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .big{width:100%;padding:18px;font-size:18px;font-weight:700;background:var(--ball);color:var(--ball-ink);border:1px solid #bfd63a;border-radius:12px;cursor:pointer;margin-top:14px}
+  .big:disabled{opacity:.5;cursor:not-allowed}
+  .file{display:block;border:1.5px dashed #c5c8b8;border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px;cursor:pointer}
+  .file b{display:block;color:var(--ink);font-size:14px}
+  .file input{position:absolute;opacity:0;width:1px;height:1px}
+  .file:focus-within{outline:2px solid var(--green);outline-offset:2px}
+  .problems{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 10px}
+  .problems ul{margin:4px 0 0;padding-left:18px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .head h2{margin:0;font:900 38px/1 var(--display);color:var(--green)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .chips span{font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:var(--tint);color:var(--green)}
+  .chips span.now{background:var(--ball);color:var(--ball-ink)}
+  .srow{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:62px}
+  .c{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .c i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+  .n{font:700 19px var(--body)}
+  .n.wait{color:#a9aea3;font-weight:500}
+  .n.spin{color:var(--green)}
+  .hint{color:var(--muted);font-size:13px;text-align:center;margin:8px 0 0;min-height:19px}
+  .hint.err{color:var(--red);font-weight:600}
+  .confirm{margin-top:12px;border:1px solid #e6e2b8;border-radius:12px;padding:14px;background:#fffef5}
+  .confirm h4{margin:0 0 6px;font-size:15px}
+  .confirm p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .earlier{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+  .tl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafaf6}
+  .tl b{font:900 22px var(--display);color:var(--green)}
+  .tl .r{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid var(--line)}
+  .tl .r small{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block}
+  .link{background:none;border:0;color:var(--green);text-decoration:underline;cursor:pointer;padding:4px;font-size:13px;font-weight:600}
+  .link:disabled{opacity:.4;cursor:not-allowed}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px}
+  .gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .gate form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;width:min(360px,100%);text-align:center}
+  .gate b{font:900 32px var(--display);color:var(--green)}
+  .gate label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px;text-align:left}
+  .gate input{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);font-size:20px;text-align:center;letter-spacing:.2em;margin-bottom:12px}
+  .gate .err{color:var(--red);font-size:14px;min-height:20px;margin:10px 0 0}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Demo mode: saved in this browser only. Open the TV with <a href="../tv/?demo" target="_blank">../tv/?demo</a>.</div>
+
+<section class="gate" id="gate" hidden>
+  <form id="login">
+    <b>Team Draw Settings</b>
+    <div style="color:var(--muted)">VG Cup 2026</div>
+    <label for="pass">Passcode</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button class="btn pri wide">Enter</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <div class="top">
+    <b>Team Draw</b><span style="color:var(--muted)">VG Cup 2026</span>
+    <a class="btn" id="openTv" href="../tv/" target="_blank" rel="noopener" style="text-decoration:none;color:var(--green)">Open TV ↗</a>
+    <span class="live" id="live"><i></i><span>Connected</span></span>
+    <button class="btn" id="signout">Sign out</button>
+  </div>
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h3>Players</h3>
+        <label class="file"><input type="file" id="file" accept=".xlsx"><b id="fileName">Upload Players.xlsx</b><span id="fileSub">One sheet: Category, Number, Name</span></label>
+        <div id="preview"></div>
+        <div id="counts"></div>
+      </div>
+      <div class="card">
+        <h3>Teams</h3>
+        <div class="row"><span>Complete</span><span id="nDone">0</span></div>
+        <div class="row"><span>Possible</span><span id="nMax">–</span></div>
+        <p style="color:var(--muted);font-size:13px;margin:8px 0 0">No fixed number. Keep drawing until you have enough.</p>
+      </div>
+      <div class="card">
+        <h3>TV</h3>
+        <button class="btn wide" id="showAll" style="margin-bottom:8px">Show all teams</button>
+        <button class="btn wide warn" id="reset">Reset draw…</button>
+        <div class="confirm" id="resetBox" hidden>
+          <h4>Reset the draw?</h4>
+          <p>Every team is cleared and the TV goes back to “Starting soon”. The player list stays.</p>
+          <button class="btn pri" id="resetYes" style="background:var(--red);border-color:var(--red)">Reset all teams</button>
+          <button class="btn" id="resetNo">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="mainCard"></div>
+  </div>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { CATS, COLOR, SPIN_MS, emptyState, parsePlayers, eligible, currentTeam, nextCat, canStartTeam, startTeam, drawNext, replacePick, maxTeams } from '../teamdraw-logic.js';
+import { openStore, rand, newId, isDemo } from '../teamdraw-store.js';
+import { readSheet } from '../xlsx-read.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const time = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+let store, state = emptyState(), unsub = null, lockUntil = 0, lockTimer, ask = null, upload = null, msg = '', toastTimer;
+
+function toast(t) { clearTimeout(toastTimer); $('toast').textContent = t; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 5000); }
+const locked = () => Date.now() < lockUntil;
+function lock() {
+  lockUntil = Date.now() + SPIN_MS + 500;
+  clearTimeout(lockTimer); lockTimer = setTimeout(render, SPIN_MS + 550);
+}
+async function save(next, spins) {
+  msg = '';
+  const prev = state;
+  state = next; if (spins) lock(); render();
+  try { await store.save(next); }
+  catch (err) {
+    console.warn(err);
+    state = prev; lockUntil = 0; render();
+    toast(err.code === 'permission-denied' ? 'Not saved: this account can’t write the team draw yet (Firebase rules).' : 'Not saved. Check the connection, then try again.');
+  }
+}
+function act(fn, spins = true) {
+  try { save(fn(state), spins); }
+  catch (e) { msg = e.message; render(); }
+}
+
+/* ---- render ---- */
+function render() {
+  const s = state, t = currentTeam(s), team = s.teams[t], busy = locked();
+  const total = CATS.reduce((n, c) => n + (s.pool[c] || []).length, 0);
+  $('fileName').textContent = s.file ? s.file : 'Upload Players.xlsx';
+  $('fileSub').textContent = s.file ? `${total} players · uploaded ${time(s.uploadedAtMs)} · tap to replace` : 'One sheet: Category, Number, Name';
+  $('counts').innerHTML = total ? CATS.map(c => `<div class="row"><span>${c}</span><span>${(s.pool[c] || []).length} · ${eligible(s, c).length} left</span></div>`).join('') : '';
+  $('nDone').textContent = s.teams.filter(x => !nextCat(x)).length;
+  $('nMax').textContent = total ? `up to ${maxTeams(s)}` : '–';
+  $('showAll').textContent = s.show === 'all' ? 'Back to the draw' : 'Show all teams';
+  $('showAll').disabled = !s.teams.length || busy;
+  $('reset').disabled = !s.teams.length || busy;
+
+  const m = $('mainCard');
+  if (!total) { m.innerHTML = '<div class="empty">Upload the player list to start.</div>'; return; }
+  let html;
+  const can = canStartTeam(s);
+  if (!team) {
+    html = `<div class="empty"><p style="font-size:17px;margin:0 0 6px;color:var(--ink)"><b>Ready.</b> The TV shows “Starting soon”.</p>
+      <button class="big" data-a="start" ${can.ok && !busy ? '' : 'disabled'}>Start Team 1 →</button><p class="hint ${msg ? 'err' : ''}">${esc(msg || (can.ok ? '' : can.why))}</p></div>`;
+  } else {
+    const cat = nextCat(team), spinCat = busy && s.spin?.team === t ? s.spin.cat : null;
+    const label = cat ? `Draw: ${cat} →` : `Start Team ${s.teams.length + 1} →`;
+    const why = msg || (busy ? 'Spinning on the TV…' : !cat && !can.ok ? can.why : s.show === 'all' ? 'The TV shows all teams. Drawing goes back to the draw screen.' : '');
+    html = `<div class="head"><h2>TEAM ${t + 1}</h2><div class="chips">${s.teams.map((x, i) => `<span class="${i === t ? 'now' : ''}">T${i + 1}${nextCat(x) ? '' : ' ✓'}</span>`).join('')}</div></div>
+      ${CATS.map(c => {
+        const v = team.slots[c], sp = spinCat === c;
+        return `<div class="srow"><span class="c" style="--c:${COLOR[c]}"><i></i>${c}</span>
+          <span class="n ${sp ? 'spin' : v ? '' : 'wait'}">${sp ? 'On TV now — spinning…' : v ? esc(v) : 'Not yet'}</span>
+          ${v ? `<button class="btn" data-a="ask" data-t="${t}" data-c="${esc(c)}" ${busy ? 'disabled' : ''}>Replace</button>` : '<span></span>'}</div>`;
+      }).join('')}
+      <button class="big" data-a="${cat ? 'draw' : 'start'}" ${busy || (!cat && !can.ok) ? 'disabled' : ''}>${label}</button>
+      <p class="hint ${msg ? 'err' : ''}" role="status">${esc(why)}</p>`;
+  }
+  if (ask) {
+    const who = s.teams[ask.t]?.slots[ask.c];
+    html += `<div class="confirm"><h4>Replace ${esc(who)}? (Team ${ask.t + 1} · ${esc(ask.c)})</h4>
+      <p>${esc(ask.c)} spins again on the TV. ${esc(who)} is left out of this re-draw, but goes back to the pool and can be drawn for a later team.</p>
+      <button class="btn pri" data-a="replace" ${busy ? 'disabled' : ''}>Draw a replacement</button> <button class="btn" data-a="cancel">Cancel</button></div>`;
+  }
+  const earlier = s.teams.map((x, i) => ({ x, i })).filter(e => e.i !== t).reverse();
+  if (earlier.length) html += `<div class="earlier">${earlier.map(({ x, i }) => `<div class="tl"><b>TEAM ${i + 1}</b>${CATS.map(c =>
+    `<div class="r"><span><small>${c}</small>${esc(x.slots[c] || '—')}</span>${x.slots[c] ? `<button class="link" data-a="ask" data-t="${i}" data-c="${esc(c)}" ${busy ? 'disabled' : ''}>Replace</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
+  m.innerHTML = html;
+}
+
+$('mainCard').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === 'start') { ask = null; act(s => startTeam(s), false); }
+  else if (a === 'draw') { ask = null; act(s => drawNext(s, rand, newId())); }
+  else if (a === 'ask') { ask = { t: +b.dataset.t, c: b.dataset.c }; msg = ''; render(); $('mainCard').querySelector('.confirm button')?.focus(); }
+  else if (a === 'cancel') { ask = null; render(); }
+  else if (a === 'replace') { const q = ask; ask = null; act(s => replacePick(s, q.t, q.c, rand, newId())); }
+};
+$('showAll').onclick = () => { ask = null; save({ ...state, show: state.show === 'all' ? 'draw' : 'all', spin: null }, false); };
+$('reset').onclick = () => { $('resetBox').hidden = false; $('resetNo').focus(); };
+$('resetNo').onclick = () => { $('resetBox').hidden = true; };
+$('resetYes').onclick = () => { $('resetBox').hidden = true; ask = null; save({ ...state, teams: [], spin: null, show: 'draw' }, false); };
+
+/* ---- upload ---- */
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let res;
+  try { res = parsePlayers(await readSheet(f)); }
+  catch (err) { res = { pool: {}, problems: [err.message || 'This file can’t be read.'] }; }
+  upload = { name: f.name, ...res };
+  const n = CATS.reduce((t, c) => t + (res.pool[c] || []).length, 0);
+  $('preview').innerHTML = res.problems.length
+    ? `<div class="problems"><b>Not saved. Fix the file and upload again:</b><ul>${res.problems.slice(0, 12).map(p => `<li>${esc(p)}</li>`).join('')}${res.problems.length > 12 ? `<li>… ${res.problems.length - 12} more</li>` : ''}</ul></div>`
+    : `<div class="confirm" style="margin:0 0 10px"><h4>${esc(f.name)}: ${n} players</h4>
+        <p>${CATS.map(c => `${c} ${(res.pool[c] || []).length}`).join(' · ')}${state.teams.length ? '<br>Teams already drawn stay as they are.' : ''}</p>
+        <button class="btn pri" id="upYes">Use this list</button> <button class="btn" id="upNo">Cancel</button></div>`;
+  if (res.problems.length) return;
+  $('upNo').onclick = () => { upload = null; $('preview').innerHTML = ''; };
+  $('upYes').onclick = () => {
+    const u = upload; upload = null; $('preview').innerHTML = '';
+    save({ ...state, pool: u.pool, file: u.name, uploadedAtMs: Date.now() }, false);
+  };
+};
+
+/* ---- sign in ---- */
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); b.disabled = true; $('loginErr').textContent = '';
+  try { await store.signIn($('pass').value.trim()); $('pass').value = ''; }
+  catch (err) {
+    console.warn(err.code);
+    $('loginErr').textContent = { 'auth/network-request-failed': 'No connection. Check the Wi-Fi and try again.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.' }[err.code] || 'Wrong passcode.';
+  }
+  b.disabled = false;
+};
+$('signout').onclick = () => store.signOut();
+
+try {
+  store = await openStore();
+  $('demoBar').hidden = !store.demo;
+  if (store.demo) $('openTv').href = '../tv/?demo';
+  store.onAuth(ok => {
+    $('gate').hidden = ok; $('app').hidden = !ok;
+    if (unsub) { unsub(); unsub = null; }
+    if (!ok) return $('pass').focus();
+    unsub = store.watch((s, meta) => {
+      $('live').classList.toggle('off', !meta.live);
+      $('live').lastElementChild.textContent = meta.live ? 'Connected' : 'Not connected';
+      state = s; render();
+    }, err => { console.warn(err); toast(err.code === 'permission-denied' ? 'This account can’t read the team draw yet (Firebase rules).' : 'Can’t load the team draw. Reload the page.'); });
+  });
+} catch (e) {
+  console.warn(e);
+  document.body.insertAdjacentHTML('afterbegin', '<p class="problems" style="margin:20px">Can’t load the team draw. Check the connection, then reload.</p>');
+}
+</script>
+</body>
+</html>
