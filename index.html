@@ -801,7 +801,7 @@ function heroData() {
   const s = EV.setup;
   const t = s.publicTitle || s.eventName; if (t) $('#heroSub').textContent = t.replace(/^Vice Governor'?s\s*/i, '').replace(/\bVG Cup\b\s*/i, '').replace(/\s*\b20\d\d\b/, '') || 'Pickleball Cup';
   const players = new Set(D.flatMap((x, i) => games(i).flatMap(g => [...g.t1, ...g.t2]))).size;
-  const vals = { stCourts: Math.max(0, ...D.map(x => +(x.sch && x.sch.courts) || 0)), stPlayers: players, stCats: ALLCATS().length };
+  const vals = { stCourts: Math.max(0, ...D.map(x => +(x.sch && x.sch.courts) || 0)), stPlayers: players, stCats: 6 };   // 6 categories; ALLCATS counts each pool as its own
   Object.entries(vals).forEach(([id, v], k) => {
     const el = $('#' + id);
     if (!MOTION) { el.textContent = v; return; }
