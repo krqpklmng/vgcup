@@ -73,19 +73,22 @@
   .gate form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;width:min(360px,100%);text-align:center}
   .gate b{font:900 32px var(--display);color:var(--green)}
   .gate label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px;text-align:left}
-  .gate input{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);font-size:20px;text-align:center;letter-spacing:.2em;margin-bottom:12px}
+  .gate input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:17px;margin-bottom:4px}
+  .gate .btn{margin-top:14px}
   .gate .err{color:var(--red);font-size:14px;min-height:20px;margin:10px 0 0}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw}
 </style>
 </head>
 <body>
-<div class="demo" id="demoBar" hidden>Demo mode: saved in this browser only. Open the TV with <a href="../tv/?demo" target="_blank">../tv/?demo</a>.</div>
+<div class="demo" id="demoBar" hidden>Demo mode: any username, password “demo”. Saved in this browser only. Open the TV with <a href="../tv/?demo" target="_blank">../tv/?demo</a>.</div>
 
 <section class="gate" id="gate" hidden>
   <form id="login">
     <b>Team Draw Settings</b>
     <div style="color:var(--muted)">VG Cup 2026</div>
-    <label for="pass">Passcode</label>
+    <label for="user">ATMOS username</label>
+    <input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="pass">Password</label>
     <input id="pass" type="password" autocomplete="current-password" required>
     <button class="btn pri wide">Enter</button>
     <p class="err" id="loginErr" role="alert"></p>
@@ -97,6 +100,7 @@
     <b>Team Draw</b><span style="color:var(--muted)">VG Cup 2026</span>
     <a class="btn" id="openTv" href="../tv/" target="_blank" rel="noopener" style="text-decoration:none;color:var(--green)">Open TV ↗</a>
     <span class="live" id="live"><i></i><span>Connected</span></span>
+    <span id="who" style="color:var(--muted);font-size:13px"></span>
     <button class="btn" id="signout">Sign out</button>
   </div>
   <div class="grid">
@@ -155,7 +159,7 @@ async function save(next, spins) {
   catch (err) {
     console.warn(err);
     state = prev; lockUntil = 0; render();
-    toast(err.code === 'permission-denied' ? 'Not saved: this account can’t write the team draw yet (Firebase rules).' : 'Not saved. Check the connection, then try again.');
+    toast(err.code === 'permission-denied' ? 'Not saved: this account can’t save. Use an active ATMOS account.' : 'Not saved. Check the connection, then try again.');
   }
 }
 function act(fn, spins = true) {
@@ -249,10 +253,10 @@ $('file').onchange = async e => {
 $('login').onsubmit = async e => {
   e.preventDefault();
   const b = e.target.querySelector('button'); b.disabled = true; $('loginErr').textContent = '';
-  try { await store.signIn($('pass').value.trim()); $('pass').value = ''; }
+  try { await store.signIn($('user').value, $('pass').value); $('pass').value = ''; }
   catch (err) {
     console.warn(err.code);
-    $('loginErr').textContent = { 'auth/network-request-failed': 'No connection. Check the Wi-Fi and try again.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.' }[err.code] || 'Wrong passcode.';
+    $('loginErr').textContent = { 'auth/network-request-failed': 'No connection. Check the Wi-Fi and try again.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.' }[err.code] || 'That username and password don’t match an ATMOS account.';
   }
   b.disabled = false;
 };
@@ -262,15 +266,17 @@ try {
   store = await openStore();
   $('demoBar').hidden = !store.demo;
   if (store.demo) $('openTv').href = '../tv/?demo';
-  store.onAuth(ok => {
+  store.onAuth(user => {
+    const ok = !!user;
     $('gate').hidden = ok; $('app').hidden = !ok;
     if (unsub) { unsub(); unsub = null; }
-    if (!ok) return $('pass').focus();
+    if (!ok) return $('user').focus();
+    $('who').textContent = user;
     unsub = store.watch((s, meta) => {
       $('live').classList.toggle('off', !meta.live);
       $('live').lastElementChild.textContent = meta.live ? 'Connected' : 'Not connected';
       state = s; render();
-    }, err => { console.warn(err); toast(err.code === 'permission-denied' ? 'This account can’t read the team draw yet (Firebase rules).' : 'Can’t load the team draw. Reload the page.'); });
+    }, err => { console.warn(err); toast(err.code === 'permission-denied' ? 'This account can’t open the team draw.' : 'Can’t load the team draw. Reload the page.'); });
   });
 } catch (e) {
   console.warn(e);

@@ -67,8 +67,8 @@ Design: `docs/superpowers/specs/2026-12-11-checkin-design.md`.
 ## Team draw (`tv/`, `teamsettings/`)
 
 On-stage random teams of 6 (1 each: Low Int Men, Low Int Women, High Int Men, High Int Women, Advanced, Legends Women).
-`vgcup.online/teamsettings` (passcode = password of `teams@picklemanage.app`) uploads the player list (.xlsx, one sheet
+`vgcup.online/teamsettings` (ATMOS username + password) uploads the player list (.xlsx, one sheet
 `Category | Number | Name`) and draws one category at a time; `vgcup.online/tv` shows each pick on a 4 s reel. Doc
-`pklmng-vgcup-teamdraw/state` in `atmos1-de74a`: public read, write only for that account. `?demo` on both pages = this
+`pklmng-event-pages/vgcup2026/media/teamdraw` in `atmos1-de74a` (existing rule: public read, ATMOS accounts write). `?demo` on both pages = this
 browser only. Logic: `teamdraw-logic.js`, tests: `node tests/teamdraw-logic.test.js`.
 Design: `docs/superpowers/specs/2026-12-12-team-draw-design.md`.

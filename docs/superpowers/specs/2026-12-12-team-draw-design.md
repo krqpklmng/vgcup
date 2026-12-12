@@ -14,7 +14,7 @@ one category at a time. Expect about 3–4 teams, but the count is open.
 - **Replace** a specific player: the new pick comes from the same category.
 - **No fixed number of teams.** Keep drawing until there are enough.
 - Firebase, two pages: `vgcup.online/tv` (display only) and `vgcup.online/teamsettings` (operator).
-- Login is a passcode only: `dec2026`. The UI is in English.
+- Login: an ATMOS (atmos1) username and password, no Google sign-in. (First asked for a passcode; changed on 12 Dec.) The UI is in English.
 - Player list: `Players.xlsx` merged into one sheet, `Category | Number | Name` (both days, one row per person per category).
 
 ## Approaches
@@ -25,17 +25,16 @@ one category at a time. Expect about 3–4 teams, but the count is open.
 
 ## Design
 
-- **Data:** one doc, `pklmng-vgcup-teamdraw/state`:
+- **Data:** one doc, `pklmng-event-pages/vgcup2026/media/teamdraw` (the ATMOS rules already allow public read and `licensed()` write there, so no rule change):
   `{ pool: {cat: [names]}, file, uploadedAtMs, teams: [{ slots: {cat: name|null} }], spin: {id, team, cat, name, replace} | null, show: 'draw'|'all' }`.
   The operator page computes each change and writes the whole doc. There is one operator, so last write wins.
-- **Login:** the passcode is the password of the shared account `teams@picklemanage.app` (user creates it in the console).
-  Rule: public read; write only for that account.
+- **Login:** username → `<username>@picklemanage.app` with email/password, like check-in. Any active ATMOS account can save.
 - **Draw rules:** a player is in at most one team. Replace: the old name goes back to the pool and is left out only of that
   slot's re-draw. A new team can start only when the last one is full and every category still has someone left.
   The most teams possible = the smallest category (Legends Women, 14). Random numbers come from `crypto.getRandomValues`.
 - **TV:** shows the team being drawn (6 rows), with finished teams beside it. A new `spin.id` plays a 4 s reel on that row.
   A TV that opens mid-draw shows the current state with no spin. Clocks are not compared. "Show all teams" puts every team in one grid.
-- **Operator:** passcode → upload the .xlsx (shows counts, saves only valid files) → "Start Team N" / "Draw: <category>"
+- **Operator:** sign in → upload the .xlsx (shows counts, saves only valid files) → "Start Team N" / "Draw: <category>"
   (locked for 4.5 s while the TV spins) → Replace (with inline confirm) on any filled slot → Show all teams / Back to draw → Reset (with confirm).
 - `?demo` on both pages: no Firebase; the state lives in this browser (localStorage), so two tabs can be tested.
 

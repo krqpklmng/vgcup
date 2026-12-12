@@ -1,24 +1,26 @@
-/* Where the team draw state lives: one Firestore doc (pklmng-vgcup-teamdraw/state), or this browser's localStorage
-   with ?demo (no Firebase; open /tv?demo and /teamsettings?demo in two tabs of the same browser). */
+/* Where the team draw state lives: one Firestore doc in atmos1, or this browser's localStorage with ?demo
+   (no Firebase; open /tv?demo and /teamsettings?demo in two tabs of the same browser).
+   The doc sits under the event page (pklmng-event-pages/vgcup2026/media/teamdraw): the ATMOS rules already let anyone
+   read it and any active ATMOS account write it, so no rule change or extra account is needed. */
 import { emptyState } from './teamdraw-logic.js';
 import CFG from './config.js';
 
-const COLL = 'pklmng-vgcup-teamdraw', DOC = 'state', ACCOUNT = 'teams@picklemanage.app', LS = 'vgcup-teamdraw-demo';
+const PATH = ['pklmng-event-pages', 'vgcup2026', 'media', 'teamdraw'], LOGIN_DOMAIN = '@picklemanage.app', LS = 'vgcup-teamdraw-demo';
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const isDemo = new URLSearchParams(location.search).has('demo');
 
-/** -> { demo, onAuth(cb(bool)), signIn(passcode), signOut(), watch(cb(state, {live})), save(state) } */
+/** -> { demo, onAuth(cb(user|null)), signIn(username, password), signOut(), watch(cb(state, {live}), onErr), save(state) } */
 export async function openStore() {
   if (isDemo) {
     const read = () => { try { return JSON.parse(localStorage.getItem(LS)) || emptyState(); } catch { return emptyState(); } };
     const subs = new Set();
     addEventListener('storage', e => { if (e.key === LS) subs.forEach(cb => cb(read(), { live: true })); });
-    let authCb = () => {}, inside = sessionStorage.getItem(LS + '-in') === '1';
+    let authCb = () => {}, who = sessionStorage.getItem(LS + '-in');
     return {
       demo: true,
-      onAuth(cb) { authCb = cb; cb(inside); },
-      async signIn(pass) { if (pass !== 'dec2026') throw Object.assign(new Error('bad'), { code: 'auth/invalid-credential' }); inside = true; sessionStorage.setItem(LS + '-in', '1'); authCb(true); },
-      async signOut() { inside = false; sessionStorage.removeItem(LS + '-in'); authCb(false); },
+      onAuth(cb) { authCb = cb; cb(who); },
+      async signIn(user, pass) { if (!user || pass !== 'demo') throw Object.assign(new Error('bad'), { code: 'auth/invalid-credential' }); who = user; sessionStorage.setItem(LS + '-in', user); authCb(who); },
+      async signOut() { who = null; sessionStorage.removeItem(LS + '-in'); authCb(null); },
       watch(cb) { subs.add(cb); cb(read(), { live: true }); return () => subs.delete(cb); },
       async save(state) { localStorage.setItem(LS, JSON.stringify(state)); subs.forEach(cb => cb(state, { live: true })); },
     };
@@ -26,11 +28,11 @@ export async function openStore() {
   const [{ initializeApp }, A, F] = await Promise.all([
     import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
   const app = initializeApp(CFG.firebase.atmos1, 'teamdraw');
-  const auth = A.getAuth(app), db = F.getFirestore(app), ref = F.doc(db, COLL, DOC);
+  const auth = A.getAuth(app), db = F.getFirestore(app), ref = F.doc(db, ...PATH);
   return {
     demo: false,
-    onAuth(cb) { A.onAuthStateChanged(auth, u => cb(!!u)); },
-    signIn(pass) { return A.signInWithEmailAndPassword(auth, ACCOUNT, pass); },
+    onAuth(cb) { A.onAuthStateChanged(auth, u => cb(u ? (u.email || '').replace(LOGIN_DOMAIN, '') : null)); },
+    signIn(user, pass) { user = user.trim().toLowerCase(); return A.signInWithEmailAndPassword(auth, user.includes('@') ? user : user + LOGIN_DOMAIN, pass); },
     signOut() { return A.signOut(auth); },
     watch(cb, onErr = console.warn) {
       return F.onSnapshot(ref, { includeMetadataChanges: true },
