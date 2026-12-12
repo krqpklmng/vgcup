@@ -1,6 +1,6 @@
 /* Run: node tests/teamdraw-logic.test.js */
 import assert from 'node:assert/strict';
-import { CATS, emptyState, parsePlayers, eligible, currentTeam, nextCat, canStartTeam, startTeam, drawNext, replacePick, maxTeams } from '../teamdraw-logic.js';
+import { CATS, emptyState, parsePlayers, eligible, currentTeam, nextCat, canStartTeam, startTeam, drawNext, replacePick, maxTeams, deleteTeam } from '../teamdraw-logic.js';
 
 const H = ['Category', 'Number', 'Name'];
 const rows = [H];
@@ -57,5 +57,18 @@ const before = JSON.stringify(s);
 try { replacePick(s, 0, 'Low Int Men', () => 0, 'q'); } catch {}
 startTeam({ ...emptyState(), pool: ok.pool });
 assert.equal(JSON.stringify(s), before);
+
+// delete: names go back to the pool, later teams move up, input untouched
+const t1 = s.teams[1], snap = JSON.stringify(s);
+const d = deleteTeam(s, 0);
+assert.equal(JSON.stringify(s), snap);
+assert.equal(d.teams.length, 1);
+assert.deepEqual(d.teams[0], t1);                       // Team 2 is now Team 1
+assert.equal(d.spin, null);
+assert.ok(eligible(d, 'Legends Women').includes('Legends Women P1'));
+assert.equal(canStartTeam(d).ok, true);
+const half = drawNext(startTeam(d), () => 0, 'h');     // an unfinished team can be deleted too
+assert.equal(deleteTeam(half, 1).teams.length, 1);
+assert.throws(() => deleteTeam(d, 5), /no Team 6/);
 
 console.log('teamdraw-logic: all tests passed');

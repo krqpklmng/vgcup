@@ -70,5 +70,6 @@ On-stage random teams of 6 (1 each: Low Int Men, Low Int Women, High Int Men, Hi
 `vgcup.online/teamsettings` (ATMOS username + password) uploads the player list (.xlsx, one sheet
 `Category | Number | Name`) and draws one category at a time; `vgcup.online/tv` shows each pick on a 4 s reel. Doc
 `pklmng-event-pages/vgcup2026/media/teamdraw` in `atmos1-de74a` (existing rule: public read, ATMOS accounts write). `?demo` on both pages = this
-browser only. Logic: `teamdraw-logic.js`, tests: `node tests/teamdraw-logic.test.js`.
+browser only. Delete team, sound effects (`teamdraw-sound.js`, Web Audio; the TV needs one click to allow sound) and
+a sound on/off on the operator page. Logic: `teamdraw-logic.js`, tests: `node tests/teamdraw-logic.test.js`.
 Design: `docs/superpowers/specs/2026-12-12-team-draw-design.md`.

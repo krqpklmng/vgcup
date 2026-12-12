@@ -59,6 +59,7 @@
   .final.mid .fcard{padding:18px 22px}.final.mid .fcard b{font-size:44px}.final.mid .fcard div{padding:5px 0}.final.mid .fcard span{font-size:24px}.final.mid .fcard small{font-size:12px}
   .final.sm .fcard{padding:12px 16px}.final.sm .fcard b{font-size:32px;margin-bottom:4px}.final.sm .fcard div{padding:2px 0}.final.sm .fcard span{font-size:19px}.final.sm .fcard small{display:none}
   .err{position:absolute;inset:auto 0 30px;text-align:center;font:600 22px var(--body);color:var(--ball)}
+  .snd{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;font:700 26px var(--body);color:var(--ball-ink);background:var(--ball);border:0;border-radius:99px;padding:16px 30px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
   @media (prefers-reduced-motion:reduce){.slot.hit{animation:none}}
 </style>
 </head>
@@ -66,14 +67,21 @@
 <div id="stage">
   <header><div class="logo">VG <span>CUP</span> 2026</div><div class="sub" id="sub">Team Draw</div><div class="net" id="net">Reconnecting…</div></header>
   <div id="view" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+  <button class="snd" id="snd" hidden>🔊 Click anywhere to turn on sound</button>
 </div>
 <script type="module">
 import { CATS, SHORT, COLOR, SPIN_MS, currentTeam } from '../teamdraw-logic.js';
 import { openStore } from '../teamdraw-store.js';
+import { createSound, bezier } from '../teamdraw-sound.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(.12,.6,.18,1)', ease = bezier(.12, .6, .18, 1);
+const sound = createSound();
+const soundBtn = () => { $('snd').hidden = !state || state.sound === false || sound.unlocked; };
+addEventListener('click', async () => { try { await sound.unlock(); } catch (e) { console.warn(e); } soundBtn(); });
+addEventListener('keydown', async () => { try { await sound.unlock(); } catch {} soundBtn(); });
 
 function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${k})`; }
 addEventListener('resize', fit); fit();
@@ -126,21 +134,27 @@ function spin(sp) {
   strip.innerHTML = list.map(n => `<div style="height:${h}px">${esc(n)}</div>`).join('');
   const end = () => {
     spinning = null;
-    if (pending) { state = pending; pending = null; }
+    const s = pending || state; pending = null; state = s;
     render();
     $('view').querySelector(`.slot[data-cat="${CSS.escape(sp.cat)}"]`)?.classList.add('hit');
+    sound.ding();
+    const team = s.teams[sp.team];
+    if (!sp.replace && team && CATS.every(c => team.slots[c])) setTimeout(() => sound.fanfare(), 450);
   };
   if (reduce) return setTimeout(end, 600);
+  sound.spin(list.length - 1, SPIN_MS, ease);
   strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(list.length - 1) * h}px)` }],
-    { duration: SPIN_MS, easing: 'cubic-bezier(.12,.6,.18,1)', fill: 'forwards' }).onfinish = end;
+    { duration: SPIN_MS, easing: EASE, fill: 'forwards' }).onfinish = end;
 }
 
 function onState(s, meta) {
   $('net').classList.toggle('on', !meta.live);
-  const id = s.spin?.id ?? null;
-  if (lastSpin === undefined) { lastSpin = id; state = s; return render(); }   // first load: show as is, no replay
+  const id = s.spin?.id ?? null, wasAll = state?.show === 'all';
+  sound.setOn(s.sound !== false);
+  if (lastSpin === undefined) { lastSpin = id; state = s; soundBtn(); return render(); }   // first load: show as is, no replay
   if (spinning) { pending = s; return; }
-  state = s;
+  state = s; soundBtn();
+  if (s.show === 'all' && !wasAll && s.teams.length) sound.fanfare();
   if (id && id !== lastSpin && s.show !== 'all' && s.teams[s.spin.team]) { lastSpin = id; return spin(s.spin); }
   lastSpin = id;
   render();

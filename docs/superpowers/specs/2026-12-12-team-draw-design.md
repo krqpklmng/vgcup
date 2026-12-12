@@ -41,3 +41,13 @@ one category at a time. Expect about 3–4 teams, but the count is open.
 ## Left to the builder
 
 Layout details beyond the mockup; error copy.
+
+## Added 12 Dec: sound and delete team (decided by the user)
+
+- **Delete team:** any team, full or not, with an inline confirm. Its players go back to the pool and can be drawn again.
+  Later teams move up one number (Team 3 becomes Team 2). `deleteTeam(state, i)` in the logic module.
+- **Sound on the TV:** game-show / slot-machine style, made with Web Audio in `teamdraw-sound.js` (no audio files).
+  Ticks follow the reel and slow down with it, a bell plays when a name lands, and a fanfare plays when a team is complete
+  and on "Show all teams". Browsers allow sound only after a click, so the TV shows "Click anywhere to turn on sound"
+  until it is clicked once.
+- **Sound on/off** is on the operator page (`state.sound`, default on).

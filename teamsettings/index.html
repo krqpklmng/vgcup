@@ -46,7 +46,9 @@
   .problems{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 10px}
   .problems ul{margin:4px 0 0;padding-left:18px}
   .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-  .head h2{margin:0;font:900 38px/1 var(--display);color:var(--green)}
+  .head h2{margin:0;font:900 38px/1 var(--display);color:var(--green);display:flex;align-items:baseline;gap:10px}
+  .head h2 .link{font-family:var(--body);color:var(--red)}
+  .tl .link[data-a=del]{color:var(--red)}
   .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .chips span{font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:var(--tint);color:var(--green)}
   .chips span.now{background:var(--ball);color:var(--ball-ink)}
@@ -119,6 +121,7 @@
       </div>
       <div class="card">
         <h3>TV</h3>
+        <button class="btn wide" id="sound" style="margin-bottom:8px">Sound: On</button>
         <button class="btn wide" id="showAll" style="margin-bottom:8px">Show all teams</button>
         <button class="btn wide warn" id="reset">Reset draw…</button>
         <div class="confirm" id="resetBox" hidden>
@@ -135,7 +138,7 @@
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { CATS, COLOR, SPIN_MS, emptyState, parsePlayers, eligible, currentTeam, nextCat, canStartTeam, startTeam, drawNext, replacePick, maxTeams } from '../teamdraw-logic.js';
+import { CATS, COLOR, SPIN_MS, emptyState, parsePlayers, eligible, currentTeam, nextCat, canStartTeam, startTeam, drawNext, replacePick, maxTeams, deleteTeam } from '../teamdraw-logic.js';
 import { openStore, rand, newId, isDemo } from '../teamdraw-store.js';
 import { readSheet } from '../xlsx-read.js';
 
@@ -143,7 +146,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const time = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-let store, state = emptyState(), unsub = null, lockUntil = 0, lockTimer, ask = null, upload = null, msg = '', toastTimer;
+let store, state = emptyState(), unsub = null, lockUntil = 0, lockTimer, ask = null, del = null, upload = null, msg = '', toastTimer;
 
 function toast(t) { clearTimeout(toastTimer); $('toast').textContent = t; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 5000); }
 const locked = () => Date.now() < lockUntil;
@@ -177,6 +180,8 @@ function render() {
   $('nDone').textContent = s.teams.filter(x => !nextCat(x)).length;
   $('nMax').textContent = total ? `up to ${maxTeams(s)}` : '–';
   $('showAll').textContent = s.show === 'all' ? 'Back to the draw' : 'Show all teams';
+  $('sound').textContent = s.sound === false ? 'Sound: Off · turn on' : 'Sound: On · turn off';
+  $('sound').setAttribute('aria-pressed', s.sound !== false);
   $('showAll').disabled = !s.teams.length || busy;
   $('reset').disabled = !s.teams.length || busy;
 
@@ -191,7 +196,7 @@ function render() {
     const cat = nextCat(team), spinCat = busy && s.spin?.team === t ? s.spin.cat : null;
     const label = cat ? `Draw: ${cat} →` : `Start Team ${s.teams.length + 1} →`;
     const why = msg || (busy ? 'Spinning on the TV…' : !cat && !can.ok ? can.why : s.show === 'all' ? 'The TV shows all teams. Drawing goes back to the draw screen.' : '');
-    html = `<div class="head"><h2>TEAM ${t + 1}</h2><div class="chips">${s.teams.map((x, i) => `<span class="${i === t ? 'now' : ''}">T${i + 1}${nextCat(x) ? '' : ' ✓'}</span>`).join('')}</div></div>
+    html = `<div class="head"><h2>TEAM ${t + 1} <button class="link" data-a="del" data-t="${t}" ${busy ? 'disabled' : ''}>Delete team</button></h2><div class="chips">${s.teams.map((x, i) => `<span class="${i === t ? 'now' : ''}">T${i + 1}${nextCat(x) ? '' : ' ✓'}</span>`).join('')}</div></div>
       ${CATS.map(c => {
         const v = team.slots[c], sp = spinCat === c;
         return `<div class="srow"><span class="c" style="--c:${COLOR[c]}"><i></i>${c}</span>
@@ -207,8 +212,14 @@ function render() {
       <p>${esc(ask.c)} spins again on the TV. ${esc(who)} is left out of this re-draw, but goes back to the pool and can be drawn for a later team.</p>
       <button class="btn pri" data-a="replace" ${busy ? 'disabled' : ''}>Draw a replacement</button> <button class="btn" data-a="cancel">Cancel</button></div>`;
   }
+  if (del !== null && s.teams[del]) {
+    const later = del < s.teams.length - 1 ? ` Later teams move up one number (Team ${del + 2} becomes Team ${del + 1}).` : '';
+    html += `<div class="confirm"><h4>Delete Team ${del + 1}?</h4>
+      <p>Its players go back to the pool and can be drawn again.${later}</p>
+      <button class="btn pri" data-a="delYes" style="background:var(--red);border-color:var(--red)" ${busy ? 'disabled' : ''}>Delete Team ${del + 1}</button> <button class="btn" data-a="cancel">Cancel</button></div>`;
+  }
   const earlier = s.teams.map((x, i) => ({ x, i })).filter(e => e.i !== t).reverse();
-  if (earlier.length) html += `<div class="earlier">${earlier.map(({ x, i }) => `<div class="tl"><b>TEAM ${i + 1}</b>${CATS.map(c =>
+  if (earlier.length) html += `<div class="earlier">${earlier.map(({ x, i }) => `<div class="tl"><b>TEAM ${i + 1}</b> <button class="link" data-a="del" data-t="${i}" ${busy ? 'disabled' : ''}>Delete</button>${CATS.map(c =>
     `<div class="r"><span><small>${c}</small>${esc(x.slots[c] || '—')}</span>${x.slots[c] ? `<button class="link" data-a="ask" data-t="${i}" data-c="${esc(c)}" ${busy ? 'disabled' : ''}>Replace</button>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
   m.innerHTML = html;
 }
@@ -216,16 +227,19 @@ function render() {
 $('mainCard').onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a;
-  if (a === 'start') { ask = null; act(s => startTeam(s), false); }
-  else if (a === 'draw') { ask = null; act(s => drawNext(s, rand, newId())); }
-  else if (a === 'ask') { ask = { t: +b.dataset.t, c: b.dataset.c }; msg = ''; render(); $('mainCard').querySelector('.confirm button')?.focus(); }
-  else if (a === 'cancel') { ask = null; render(); }
+  if (a === 'start') { ask = del = null; act(s => startTeam(s), false); }
+  else if (a === 'draw') { ask = del = null; act(s => drawNext(s, rand, newId())); }
+  else if (a === 'ask') { ask = { t: +b.dataset.t, c: b.dataset.c }; del = null; msg = ''; render(); $('mainCard').querySelector('.confirm button')?.focus(); }
+  else if (a === 'del') { del = +b.dataset.t; ask = null; msg = ''; render(); $('mainCard').querySelector('.confirm button')?.focus(); }
+  else if (a === 'delYes') { const t = del; del = null; act(s => deleteTeam(s, t), false); }
+  else if (a === 'cancel') { ask = del = null; render(); }
   else if (a === 'replace') { const q = ask; ask = null; act(s => replacePick(s, q.t, q.c, rand, newId())); }
 };
-$('showAll').onclick = () => { ask = null; save({ ...state, show: state.show === 'all' ? 'draw' : 'all', spin: null }, false); };
+$('sound').onclick = () => save({ ...state, sound: state.sound === false }, false);
+$('showAll').onclick = () => { ask = del = null; save({ ...state, show: state.show === 'all' ? 'draw' : 'all', spin: null }, false); };
 $('reset').onclick = () => { $('resetBox').hidden = false; $('resetNo').focus(); };
 $('resetNo').onclick = () => { $('resetBox').hidden = true; };
-$('resetYes').onclick = () => { $('resetBox').hidden = true; ask = null; save({ ...state, teams: [], spin: null, show: 'draw' }, false); };
+$('resetYes').onclick = () => { $('resetBox').hidden = true; ask = del = null; save({ ...state, teams: [], spin: null, show: 'draw' }, false); };
 
 /* ---- upload ---- */
 $('file').onchange = async e => {

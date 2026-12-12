@@ -7,7 +7,7 @@ export const SHORT = { 'Low Int Men': 'LI Men', 'Low Int Women': 'LI Women', 'Hi
 export const COLOR = { 'Low Int Men': '#4A90E2', 'Low Int Women': '#E86A9A', 'High Int Men': '#2FB37A', 'High Int Women': '#B67BE0', Advanced: '#F0973A', 'Legends Women': '#E3C04A' };
 export const SPIN_MS = 4000;
 
-export const emptyState = () => ({ pool: {}, file: '', uploadedAtMs: 0, teams: [], spin: null, show: 'draw' });
+export const emptyState = () => ({ pool: {}, file: '', uploadedAtMs: 0, teams: [], spin: null, show: 'draw', sound: true });
 
 /** rows: sheet as arrays, header row first (Category, Number, Name in any order). Returns { pool: {cat: [names]}, problems }. */
 export function parsePlayers(rows) {
@@ -75,6 +75,16 @@ export function drawNext(s, rand, id) {
   n.teams[t].slots[cat] = name;
   n.spin = { id, team: t, cat, name, replace: false };
   n.show = 'draw';
+  return n;
+}
+
+/** Removes a team (full or not). Its players go back to the pool; later teams move up one number. */
+export function deleteTeam(s, team) {
+  if (!s.teams[team]) throw new Error(`There is no Team ${team + 1}.`);
+  const n = clone(s);
+  n.teams.splice(team, 1);
+  n.spin = null;
+  if (!n.teams.length) n.show = 'draw';
   return n;
 }
 
