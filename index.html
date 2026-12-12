@@ -481,6 +481,9 @@ async function load() {
   }
   EV.setup = REST.newest(found).data.setup || {};
   EV.days = REST.mergeDays(found).map(d => ({ ...d, inst: instances[d.instance] })).filter(d => d.inst && d.sessionId);
+  // frozen days (config.js): schedule and scores from a saved file, standings and brackets still live from ATMOS
+  (CFG.frozenDays || []).forEach(f => { if (instances[f.instance] && !EV.days.some(d => d.date === f.date)) EV.days.push({ ...f, inst: instances[f.instance] }); });
+  EV.days.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   if (!EV.days.length) return fail('No schedule yet', 'Days show here once the organizers publish them.');
   S.day = REST.pickDay(EV.days, TODAY, '');
   await Promise.all(EV.days.map((d, i) => loadDay(i)));
@@ -488,6 +491,10 @@ async function load() {
 }
 async function loadDay(i, parts = ['sch', 'st', 'bd']) {
   const d = EV.days[i], x = D[i] || (D[i] = {}), id = encodeURIComponent(d.sessionId);
+  if (d.file) {
+    if (!x.sch) await fetch(d.file).then(r => r.json()).then(f => { x.sch = f.sch; x.st = f.st; }, e => console.warn(e));
+    parts = parts.filter(p => p === 'bd');
+  }
   await Promise.all(parts.map(p => REST.getDocRest(d.inst, `${COLL[p]}/${id}`).then(v => { x[p] = v; }, e => console.warn(e))));
   if (hasLive(i)) await loadUmp(i);
   lastLoad = Date.now();
