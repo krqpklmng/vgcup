@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raffle Control — CCPC Christmas Party 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#06251c;--pine2:#0b3a2b;--card:#0e3326;--line:#1f5a44;--gold:#e9c46a;--gold2:#f7e3a1;--red:#c8323a;--cream:#fbf3e4;--ball:#d9f24a;--muted:#9fbfb0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,var(--pine2),var(--pine) 70%);color:var(--cream);font-family:'Montserrat',system-ui,sans-serif;padding:20px 16px 40px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{text-align:center}
+header small{display:block;font-size:12px;font-weight:700;letter-spacing:.3em;color:var(--gold)}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:30px;margin-top:4px}
+.sync{display:inline-block;margin-top:8px;font-size:12px;padding:4px 10px;border-radius:99px;background:#0a2a1f;color:var(--muted)}
+.sync.ok{color:var(--ball)}.sync.bad{color:#ff8a8a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--gold2);margin-bottom:8px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:600 17px 'Montserrat',sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#082419;color:var(--cream)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{font:700 15px 'Montserrat',sans-serif;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--pine);background:var(--gold2);min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+button.danger{background:transparent;color:#ff9b9b;border:1px solid #6b2a2a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.preview{display:flex;justify-content:center;gap:14px;margin:4px 0 14px}
+.pb{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#f4ff9a,var(--ball) 55%,#7f9612);box-shadow:inset 0 -6px 12px rgba(0,0,0,.25)}
+.pb span{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--pine);display:grid;place-items:center;font:900 28px 'Playfair Display',Georgia,serif}
+.pb.wait span{color:#b9c9c0}
+.pb.next{outline:3px dashed var(--gold);outline-offset:4px}
+#spin{width:100%;font-size:22px;padding:20px;background:linear-gradient(180deg,#f7e3a1,#e9c46a);border-radius:14px;box-shadow:0 6px 0 #9c7a2a}
+#spin:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 #9c7a2a}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin-top:10px;min-height:1.2em}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button{font-size:14px}
+ol{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+ol li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#0a2a1f}
+ol li b{font:900 24px 'Playfair Display',Georgia,serif;color:var(--gold2)}
+ol li small{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.links{font-size:13px;color:var(--muted);text-align:center}
+.links a{color:var(--gold2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#000c;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <small>CCPC CHRISTMAS PARTY 2026</small>
+    <h1>Raffle Control</h1>
+    <span class="sync" id="sync">Connecting…</span>
+  </header>
+
+  <section class="card">
+    <label for="prize">Premyo (lalabas sa TV)</label>
+    <div class="row"><input id="prize" placeholder="Hal. Grand Prize, Paddle, Gift Certificate" maxlength="60"><button id="prizeBtn">Ilagay sa TV</button></div>
+  </section>
+
+  <section class="card">
+    <div class="preview" id="preview"></div>
+    <button id="spin">🎲 SPIN</button>
+    <div class="hint" id="hint"></div>
+  </section>
+
+  <section class="card tools">
+    <button class="ghost" id="clearBtn">Ibalik sa backdrop</button>
+    <button class="ghost" id="soundBtn">🔊 Tunog: on</button>
+    <button class="ghost" id="undoBtn">↩ Undo huling winner</button>
+    <button class="danger" id="resetBtn">Reset lahat</button>
+  </section>
+
+  <section class="card">
+    <label>Mga nanalo</label>
+    <ol id="winners"></ol>
+  </section>
+
+  <p class="links">TV: <a id="tvLink" target="_blank">vgcup.online/xmas2</a> — i-click ang TV page minsan para gumana ang tunog.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { connect, fresh } from './raffle-store.js';
+import { newRound } from './raffle-logic.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = null, store = null, busyUntil = 0, prizeDirty = false;
+const COOLDOWN = 2600; // let the TV finish a ball before the next press
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function save(){ if(store) store.save(S); draw(); }
+
+function draw(){
+  if(!S) return;
+  const r = S.round, step = r ? r.step : 0;
+  if(!prizeDirty && document.activeElement !== $('#prize')) $('#prize').value = S.prize || '';
+  // preview: only the balls the TV has revealed
+  const shown = r ? r.order.slice(0, step) : [];
+  const next = r && step < 3 ? r.order[step] : null;
+  $('#preview').innerHTML = [0,1,2].map(i => {
+    const on = shown.includes(i);
+    return `<div class="pb ${on?'':'wait'} ${next===i&&busyUntil<Date.now()?'':''}"><span>${on ? r.digits[i] : '?'}</span></div>`;
+  }).join('');
+  const done = !r || step >= 3;
+  $('#spin').textContent = done ? '🎲 SPIN — Bagong draw' : `🎲 SPIN — Bola ${step+1} of 3`;
+  $('#hint').textContent = !r ? 'Pindutin para simulan. Isang pindot = isang bola.'
+    : step >= 3 ? `Panalo: ${r.number}${r.prize ? ' · ' + r.prize : ''}`
+    : `${step} of 3 bola na ang lumabas.`;
+  $('#soundBtn').textContent = S.sound ? '🔊 Tunog: on' : '🔇 Tunog: off';
+  $('#undoBtn').disabled = !S.winners.length;
+  $('#clearBtn').disabled = !r;
+  $('#winners').innerHTML = S.winners.length
+    ? S.winners.slice().reverse().map((w,i) => `<li><span><small>#${S.winners.length-i} · ${esc(w.prize || 'Raffle')}</small></span><b>${w.number}</b></li>`).join('')
+    : '<li class="empty">Wala pang nanalo.</li>';
+}
+
+$('#spin').onclick = () => {
+  if(!S) return;
+  const now = Date.now();
+  if(now < busyUntil) { toast('Sandali, umiikot pa ang bola…'); return; }
+  if(!S.round || S.round.step >= 3) { S.round = newRound(S.prize); }
+  S.round.step++;
+  if(S.round.step === 3) S.winners.push({ id: S.round.id, prize: S.round.prize, number: S.round.number, at: now });
+  busyUntil = now + (S.round.step === 1 ? COOLDOWN + 600 : COOLDOWN);
+  $('#spin').disabled = true; setTimeout(() => { $('#spin').disabled = false; draw(); }, busyUntil - now);
+  save();
+};
+$('#prize').oninput = () => { prizeDirty = true; };
+function setPrize(){
+  S.prize = $('#prize').value.trim(); prizeDirty = false;
+  if(S.round && S.round.step < 3) S.round.prize = S.prize;
+  save(); toast(S.prize ? `Nasa TV na: ${S.prize}` : 'Tinanggal ang premyo');
+}
+$('#prizeBtn').onclick = setPrize;
+$('#prize').onkeydown = e => { if(e.key === 'Enter') setPrize(); };
+$('#soundBtn').onclick = () => { S.sound = !S.sound; save(); };
+$('#clearBtn').onclick = () => { S.round = null; save(); toast('Backdrop na ulit sa TV'); };
+$('#undoBtn').onclick = () => {
+  const w = S.winners[S.winners.length-1]; if(!w) return;
+  if(!confirm(`Tanggalin ang huling winner (${w.number}${w.prize ? ' · ' + w.prize : ''})?`)) return;
+  S.winners.pop(); if(S.round && S.round.id === w.id) S.round = null;
+  save(); toast(`Tinanggal: ${w.number}`);
+};
+$('#resetBtn').onclick = () => {
+  if(!confirm('Burahin ang lahat ng winners at ibalik ang TV sa backdrop?')) return;
+  const keep = { prize: S.prize, sound: S.sound }; S = { ...fresh(), ...keep }; save(); toast('Na-reset na');
+};
+
+const q = location.search; $('#tvLink').href = './' + q;
+store = await connect(st => {
+  S = st; $('#sync').textContent = store?.local ? 'Local mode (test)' : 'Live · naka-sync sa TV'; $('#sync').className = 'sync ok'; draw();
+}, e => {
+  $('#sync').textContent = 'Hindi naka-sync'; $('#sync').className = 'sync bad';
+  toast(e.code === 'permission-denied' ? 'Ayaw i-save ng Firestore (rules).' : 'Hindi ma-save. I-check ang Wi-Fi.');
+});
+</script>
+</body>
+</html>

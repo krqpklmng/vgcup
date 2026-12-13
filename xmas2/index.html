@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CCPC Christmas Party 2026 — A: Gold &amp; Pine</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,700&family=Montserrat:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<title>CCPC Christmas Party 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,700&family=Montserrat:wght@600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--pine:#06251c;--pine2:#0b3a2b;--gold:#e9c46a;--gold2:#f7e3a1;--red:#c8323a;--cream:#fbf3e4;--ball:#d9f24a;--T:18s}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -13,15 +13,24 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden}
   background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(233,196,106,.2),transparent 70%),
              radial-gradient(ellipse 120% 90% at 50% 40%,var(--pine2),var(--pine) 65%,#031510);
   font-family:'Montserrat',system-ui,sans-serif;color:var(--cream)}
-canvas{position:absolute;inset:0;pointer-events:none;z-index:9}
+canvas{position:absolute;inset:0;pointer-events:none}
+#snow{z-index:9}#confetti{z-index:15}
 .lights{position:absolute;top:0;left:0;width:100%;height:140px;z-index:6}
+.bulb{animation:twinkle 2.4s calc(var(--j)*1s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 .corner{position:absolute;width:520px;height:520px;z-index:4}
 .corner.bl{left:-60px;bottom:-60px}.corner.br{right:-60px;bottom:-60px;transform:scaleX(-1)}
-.drop{position:absolute;left:50%;top:0;width:0;z-index:7}
+
+/* scenes */
+.scene{position:absolute;inset:0;transition:opacity .9s ease;z-index:7}
+.scene.off{opacity:0;pointer-events:none}
+
+/* ---------- IDLE: backdrop (loops every --T) ---------- */
+.drop{position:absolute;left:50%;top:0;width:0}
 .ornament{position:absolute;left:-110px;top:0;width:220px;height:430px;overflow:visible;
   transform-origin:110px 0;animation:sway 6s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(217,242,74,.35))}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.content{position:absolute;left:0;right:0;top:450px;text-align:center;z-index:8}
+.content{position:absolute;left:0;right:0;top:450px;text-align:center}
 .club{font-weight:700;letter-spacing:.55em;font-size:30px;color:var(--gold2);text-transform:uppercase;padding-left:.55em}
 .title{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:150px;line-height:1.05;margin-top:18px}
 .title .w1 span{color:var(--gold2);text-shadow:0 6px 24px rgba(0,0,0,.45)}
@@ -34,21 +43,11 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:9}
 .rule .dot{color:var(--red)}
 .tag{font-family:'Great Vibes',cursive;font-size:80px;margin-top:24px;text-shadow:0 4px 18px rgba(0,0,0,.5)}
 .veil{position:absolute;inset:0;background:#020c08;z-index:20;pointer-events:none;opacity:0}
-
-/* ---------- TIMELINE (restarts every --T) ---------- */
-.play .bulb{animation:bulbOn .25s calc(var(--i)*55ms) both, twinkle 2.4s calc(2.2s + var(--j)*1s) ease-in-out infinite}
-@keyframes bulbOn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
-@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 .play .drop{animation:drop 1.6s 1.4s cubic-bezier(.34,1.56,.5,1) both}
 @keyframes drop{from{transform:translateY(-560px)}to{transform:none}}
-.play .corner.bl{animation:growL 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
-.play .corner.br{animation:growR 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes growL{from{transform:translate(-300px,300px)}to{transform:none}}
-@keyframes growR{from{transform:scaleX(-1) translate(-300px,300px)}to{transform:scaleX(-1)}}
 .play .club{animation:spacing 1.4s 3s ease-out both}
 @keyframes spacing{from{opacity:0;letter-spacing:1.2em}to{opacity:1;letter-spacing:.55em}}
-.play .w1 span{animation:rise .7s calc(3.6s + var(--i)*80ms) cubic-bezier(.2,1.4,.4,1) both,
-                          glint 1s calc(10s + var(--i)*70ms) ease-in-out both}
+.play .w1 span{animation:rise .7s calc(3.6s + var(--i)*80ms) cubic-bezier(.2,1.4,.4,1) both,glint 1s calc(10s + var(--i)*70ms) ease-in-out both}
 @keyframes rise{from{opacity:0;transform:translateY(80px) rotate(8deg)}to{opacity:1;transform:none}}
 @keyframes glint{0%,100%{filter:none}50%{filter:brightness(1.7) drop-shadow(0 0 18px #fff6d0)}}
 .play .w2{animation:slideIn .9s 4.6s cubic-bezier(.2,1.3,.4,1) both}
@@ -61,9 +60,50 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:9}
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .play .tag{animation:wipe 1.8s 7.2s ease-in-out both}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.play .veil{animation:veilOut .8s both, veilIn 1.2s calc(var(--T) - 1.2s) forwards}
-@keyframes veilOut{from{opacity:1}to{opacity:0}}
-@keyframes veilIn{from{opacity:0}to{opacity:1}}
+.play .veil{animation:veilOut .8s both,veilIn 1.2s calc(var(--T) - 1.2s) forwards}
+@keyframes veilOut{from{opacity:1}to{opacity:0}}@keyframes veilIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- DRAW ---------- */
+.dhead{position:absolute;left:0;right:0;top:150px;text-align:center}
+.dhead small{display:block;font-weight:800;font-size:28px;letter-spacing:.5em;color:var(--gold2);padding-left:.5em}
+.prize{font-family:'Great Vibes',cursive;font-size:120px;line-height:1.15;color:var(--cream);text-shadow:0 0 30px rgba(233,196,106,.45);min-height:140px}
+.prize.swap{animation:fade .7s both}
+.balls{position:absolute;left:0;right:0;top:380px;display:flex;justify-content:center;gap:90px}
+.pball{position:relative;width:320px;height:320px}
+.pball svg{width:100%;height:100%;overflow:visible}
+.pball .spinner{transform-origin:160px 160px}
+.pball.spin .spinner{animation:roll .55s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+.pball.spin .digit{filter:blur(2px)}
+.pball.land .spinner{animation:land .8s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes land{0%{transform:scale(1.25) rotate(-25deg)}100%{transform:none}}
+.pball.land .ring{opacity:1;animation:ring 1.2s ease-out both}
+@keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.ring{opacity:0;transform-origin:160px 160px}
+.pball.won .glow{opacity:1;animation:wglow 1.6s ease-in-out infinite}
+.glow{opacity:0}
+@keyframes wglow{0%,100%{filter:drop-shadow(0 0 20px #f7e3a1)}50%{filter:drop-shadow(0 0 60px #f7e3a1)}}
+.digit{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:150px;fill:#0b3a2b}
+.digit.q{fill:#a9b8b0}
+.idle-bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.winner{position:absolute;left:0;right:0;top:760px;text-align:center;opacity:0}
+.winner.on{animation:winIn 1s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes winIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.winner small{display:block;font-weight:800;font-size:34px;letter-spacing:.6em;color:var(--red);padding-left:.6em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.winner b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:120px;line-height:1;color:var(--gold2);text-shadow:0 6px 24px rgba(0,0,0,.5)}
+.strip{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap;z-index:8}
+.chip{display:flex;align-items:baseline;gap:10px;padding:10px 20px;border-radius:999px;background:rgba(6,37,28,.75);border:1px solid rgba(233,196,106,.5);font-size:20px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.chip b{font-family:'Playfair Display',Georgia,serif;font-size:30px;color:var(--cream)}
+.chip.new{animation:pop .6s cubic-bezier(.3,1.8,.5,1) both}
+
+#start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:rgba(2,12,8,.85);color:#fbf3e4;font:600 22px 'Montserrat',sans-serif;cursor:pointer;text-align:center}
+#start b{font-size:34px;color:#f7e3a1}
+#start.gone{display:none}
+#status{position:fixed;right:12px;bottom:10px;z-index:40;font:600 13px 'Montserrat',sans-serif;color:#ff9b9b;opacity:0;transition:.3s}
+#status.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.ornament,.idle-bob,.bulb{animation:none!important}}
 </style>
 </head>
 <body>
@@ -71,54 +111,74 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:9}
   <svg class="lights" viewBox="0 0 1920 140" id="lights"></svg>
   <svg class="corner bl" viewBox="0 0 520 520" id="pineL"></svg>
   <svg class="corner br" viewBox="0 0 520 520" id="pineR"></svg>
-  <div class="drop">
-    <svg class="ornament" viewBox="0 0 220 430">
-      <defs>
-        <radialGradient id="ballG" cx="38%" cy="35%" r="70%"><stop offset="0%" stop-color="#f4ff9a"/><stop offset="55%" stop-color="#d9f24a"/><stop offset="100%" stop-color="#7f9612"/></radialGradient>
-        <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#9c7a2a"/><stop offset=".5" stop-color="#f7e3a1"/><stop offset="1" stop-color="#9c7a2a"/></linearGradient>
-        <clipPath id="ballClip"><circle cx="110" cy="320" r="100"/></clipPath>
-      </defs>
-      <line x1="110" y1="-600" x2="110" y2="196" stroke="#e9c46a" stroke-width="3"/>
-      <path d="M110 150 C80 120 60 150 82 162 C95 170 105 158 110 150 Z" fill="#c8323a"/>
-      <path d="M110 150 C140 120 160 150 138 162 C125 170 115 158 110 150 Z" fill="#c8323a"/>
-      <circle cx="110" cy="152" r="8" fill="#8e1a1f"/>
-      <circle cx="110" cy="320" r="100" fill="url(#ballG)"/>
-      <g clip-path="url(#ballClip)" fill="#7f9612" opacity=".55" id="holes"></g>
-      <ellipse cx="78" cy="282" rx="26" ry="16" fill="#fff" opacity=".45" transform="rotate(-30 78 282)"/>
-      <rect x="88" y="196" width="44" height="30" rx="5" fill="url(#capG)"/>
-      <path d="M100 196 Q110 178 120 196" fill="none" stroke="#e9c46a" stroke-width="4"/>
-    </svg>
-  </div>
-  <div class="content">
-    <div class="club">Calapan City Pickleball Club</div>
-    <div class="title"><span class="w1" data-split>Christmas</span> <span class="w2">Party</span></div>
-    <div class="year">2026</div>
-    <div class="rule"><span class="line"></span><span class="txt">December 13, 2026 <span class="dot">✦</span> PKL BOX</span><span class="line r"></span></div>
-    <div class="tag">Dink, Drink &amp; Be Merry</div>
-  </div>
+
+  <!-- IDLE BACKDROP -->
+  <section class="scene" id="idle">
+    <div class="drop">
+      <svg class="ornament" viewBox="0 0 220 430">
+        <defs>
+          <radialGradient id="ballG" cx="38%" cy="35%" r="70%"><stop offset="0%" stop-color="#f4ff9a"/><stop offset="55%" stop-color="#d9f24a"/><stop offset="100%" stop-color="#7f9612"/></radialGradient>
+          <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#9c7a2a"/><stop offset=".5" stop-color="#f7e3a1"/><stop offset="1" stop-color="#9c7a2a"/></linearGradient>
+          <clipPath id="ballClip"><circle cx="110" cy="320" r="100"/></clipPath>
+        </defs>
+        <line x1="110" y1="-600" x2="110" y2="196" stroke="#e9c46a" stroke-width="3"/>
+        <path d="M110 150 C80 120 60 150 82 162 C95 170 105 158 110 150 Z" fill="#c8323a"/>
+        <path d="M110 150 C140 120 160 150 138 162 C125 170 115 158 110 150 Z" fill="#c8323a"/>
+        <circle cx="110" cy="152" r="8" fill="#8e1a1f"/>
+        <circle cx="110" cy="320" r="100" fill="url(#ballG)"/>
+        <g clip-path="url(#ballClip)" fill="#7f9612" opacity=".55" id="holes"></g>
+        <ellipse cx="78" cy="282" rx="26" ry="16" fill="#fff" opacity=".45" transform="rotate(-30 78 282)"/>
+        <rect x="88" y="196" width="44" height="30" rx="5" fill="url(#capG)"/>
+        <path d="M100 196 Q110 178 120 196" fill="none" stroke="#e9c46a" stroke-width="4"/>
+      </svg>
+    </div>
+    <div class="content">
+      <div class="club">Calapan City Pickleball Club</div>
+      <div class="title"><span class="w1" data-split>Christmas</span> <span class="w2">Party</span></div>
+      <div class="year">2026</div>
+      <div class="rule"><span class="line"></span><span class="txt">December 13, 2026 <span class="dot">✦</span> PKL BOX</span><span class="line r"></span></div>
+      <div class="tag">Dink, Drink &amp; Be Merry</div>
+    </div>
+    <div class="veil"></div>
+  </section>
+
+  <!-- RAFFLE DRAW -->
+  <section class="scene off" id="draw">
+    <div class="dhead">
+      <small>CCPC CHRISTMAS PARTY 2026 · RAFFLE DRAW</small>
+      <div class="prize" id="prize"></div>
+    </div>
+    <div class="balls" id="balls"></div>
+    <div class="winner" id="winner"><small>WINNER</small><b id="winNum"></b></div>
+    <div class="strip" id="strip"></div>
+  </section>
+
   <canvas id="snow" width="1920" height="1080"></canvas>
-  <div class="veil"></div>
+  <canvas id="confetti" width="1920" height="1080"></canvas>
 </div>
-<script>
-const stage=document.getElementById('stage');
+<div id="start"><b>CCPC Raffle Draw</b>I-click kahit saan para i-on ang tunog at full screen.<br><small>Pindutin ang F para sa full screen anumang oras.</small></div>
+<div id="status"></div>
+
+<script type="module">
+import { connect } from './raffle-store.js';
+const stage=document.getElementById('stage'),$=s=>document.querySelector(s);
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* ---------- decor ---------- */
 document.querySelectorAll('[data-split]').forEach(n=>{n.innerHTML=[...n.textContent].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')});
-
-const holes=document.getElementById('holes');
-[[110,320],[110,262],[110,378],[60,300],[160,300],[60,350],[160,350],[85,230],[135,230],[85,410],[135,410],[25,325],[195,325],[70,255],[150,255]].forEach(([x,y])=>holes.appendChild(el('circle',{cx:x,cy:y,r:11})));
-
-const lights=document.getElementById('lights'),colors=['#ff4d4d','#ffd25e','#4dff88','#5ec8ff','#ff8ae2'];let bi=0;
+const HOLES=[[110,320],[110,262],[110,378],[60,300],[160,300],[60,350],[160,350],[85,230],[135,230],[85,410],[135,410],[25,325],[195,325],[70,255],[150,255]];
+HOLES.forEach(([x,y])=>$('#holes').appendChild(el('circle',{cx:x,cy:y,r:11})));
+const lights=$('#lights'),colors=['#ff4d4d','#ffd25e','#4dff88','#5ec8ff','#ff8ae2'];let bi=0;
 function strand(x0,x1){const mx=(x0+x1)/2,y0=10,yc=90,n=16;
   lights.appendChild(el('path',{d:`M${x0} ${y0} Q${mx} ${yc} ${x1} ${y0}`,stroke:'#1b120a',fill:'none','stroke-width':3}));
   for(let i=1;i<n;i++){const t=i/n,x=(1-t)**2*x0+2*(1-t)*t*mx+t*t*x1,y=(1-t)**2*y0+2*(1-t)*t*yc+t*t*y0,c=colors[bi%5];
     lights.appendChild(el('rect',{x:x-5,y:y-2,width:10,height:10,rx:2,fill:'#3a2a12'}));
-    lights.appendChild(el('ellipse',{cx:x,cy:y+20,rx:9,ry:14,fill:c,class:'bulb',
-      style:`--i:${bi};--j:${Math.random()};transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 10px ${c})`}));bi++;}}
+    lights.appendChild(el('ellipse',{cx:x,cy:y+20,rx:9,ry:14,fill:c,class:'bulb',style:`--j:${Math.random()};filter:drop-shadow(0 0 10px ${c})`}));bi++;}}
 strand(-20,960);strand(960,1940);
-
 function pine(svg){let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
   for(let i=0;i<60;i++){const a=r()*Math.PI/2,d=80+r()*360,x=Math.cos(a)*d*.9,y=520-Math.sin(a)*d*.9,len=60+r()*90,ang=-r()*90;
     const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`});
@@ -128,17 +188,107 @@ function pine(svg){let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280
     svg.appendChild(g);}
   [[150,420,'#c8323a'],[260,470,'#e9c46a'],[90,330,'#e9c46a'],[330,430,'#c8323a'],[200,360,'#f4ff9a']].forEach(([x,y,c])=>{
     svg.appendChild(el('circle',{cx:x,cy:y,r:18,fill:c}));svg.appendChild(el('circle',{cx:x-6,cy:y-6,r:5,fill:'#fff',opacity:.5}))});}
-pine(document.getElementById('pineL'));pine(document.getElementById('pineR'));
+pine($('#pineL'));pine($('#pineR'));
+const sc=$('#snow').getContext('2d');
+const flakes=Array.from({length:160},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*3.5,s:.4+Math.random()*1.2,d:Math.random()*6.28}));
+(function tick(){sc.clearRect(0,0,1920,1080);for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>1090){f.y=-10;f.x=Math.random()*1920}
+  sc.beginPath();sc.arc(f.x,f.y,f.r,0,6.28);sc.fillStyle=`rgba(255,255,255,${.35+f.r/6})`;sc.fill()}requestAnimationFrame(tick)})();
 
-const cv=document.getElementById('snow'),cx=cv.getContext('2d');
-const flakes=Array.from({length:180},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*3.5,s:.4+Math.random()*1.2,d:Math.random()*6.28}));
-(function tick(){cx.clearRect(0,0,1920,1080);for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>1090){f.y=-10;f.x=Math.random()*1920}
-  cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fillStyle=`rgba(255,255,255,${.35+f.r/6})`;cx.fill()}requestAnimationFrame(tick)})();
+/* idle loop */
+const idle=$('#idle'),T=parseFloat(getComputedStyle(stage).getPropertyValue('--T'))*1000;let idleTimer=null;
+function playIdle(){idle.classList.remove('play');void idle.offsetWidth;idle.classList.add('play')}
+function startIdle(){if(idleTimer)return;playIdle();idleTimer=setInterval(playIdle,T)}
+function stopIdle(){clearInterval(idleTimer);idleTimer=null}
 
-/* Loop the sequence */
-const T=parseFloat(getComputedStyle(stage).getPropertyValue('--T'))*1000;
-function play(){stage.classList.remove('play');void stage.offsetWidth;stage.classList.add('play')}
-play();setInterval(play,T);
+/* ---------- sound (Web Audio, no files) ---------- */
+let AC=null,soundOn=true,rollTimer=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function tone(f,t0,dur,type='sine',vol=.25){if(!soundOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
+function hit(vol){if(!soundOn||!AC)return;const n=AC.sampleRate*.06,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=b;f.type='bandpass';f.frequency.value=900;g.gain.value=vol;s.connect(f).connect(g).connect(AC.destination);s.start()}
+function rollStart(){if(rollTimer)return;let k=0;rollTimer=setInterval(()=>hit(.35+.25*Math.sin(k++/3)),55)}
+function rollStop(){clearInterval(rollTimer);rollTimer=null}
+function ding(){if(!AC)return;const t=AC.currentTime;tone(880,t,.6,'triangle',.3);tone(1320,t+.02,.8,'sine',.15)}
+function fanfare(){if(!AC)return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.14,.5,'triangle',.28));
+  [523,659,784].forEach(f=>tone(f,t+.62,1.4,'triangle',.18));tone(1047,t+.62,1.6,'sine',.22)}
+$('#start').onclick=()=>{ac().resume();$('#start').classList.add('gone');document.documentElement.requestFullscreen?.().catch(()=>{})};
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}});
+
+/* ---------- balls ---------- */
+const RANGE=[3,10,10];const balls=[];
+function makeBall(i){
+  const w=document.createElement('div');w.className='pball';
+  const svg=el('svg',{viewBox:'0 0 320 320'});
+  svg.appendChild(el('circle',{cx:160,cy:160,r:150,class:'ring',fill:'none',stroke:'#f7e3a1','stroke-width':8}));
+  const glow=el('g',{class:'glow'});glow.appendChild(el('circle',{cx:160,cy:160,r:148,fill:'none',stroke:'#f7e3a1','stroke-width':6}));svg.appendChild(glow);
+  const sp=el('g',{class:'spinner'});
+  sp.appendChild(el('circle',{cx:160,cy:160,r:140,fill:`url(#bg${i})`}));
+  const defs=el('defs',{});const rg=el('radialGradient',{id:`bg${i}`,cx:'36%',cy:'32%',r:'72%'});
+  [['0','#f4ff9a'],['.55','#d9f24a'],['1','#7f9612']].forEach(([o,c])=>rg.appendChild(el('stop',{offset:o,'stop-color':c})));defs.appendChild(rg);svg.prepend(defs);
+  const hg=el('g',{fill:'#7f9612',opacity:.55});
+  for(let k=0;k<12;k++){const a=k*Math.PI/6,rr=118;hg.appendChild(el('circle',{cx:160+Math.cos(a)*rr,cy:160+Math.sin(a)*rr,r:11}))}
+  sp.appendChild(hg);
+  sp.appendChild(el('circle',{cx:160,cy:160,r:88,fill:'#fff',stroke:'#e9c46a','stroke-width':5}));
+  const txt=el('text',{x:160,y:164,'text-anchor':'middle','dominant-baseline':'central',class:'digit q'});txt.textContent='?';sp.appendChild(txt);
+  sp.appendChild(el('ellipse',{cx:110,cy:92,rx:36,ry:18,fill:'#fff',opacity:.35,transform:'rotate(-32 110 92)'}));
+  svg.appendChild(sp);w.appendChild(svg);
+  w.style.animationDelay=(i*.3)+'s';
+  return {w,txt,timer:null,i};
+}
+for(let i=0;i<3;i++){const b=makeBall(i);balls.push(b);$('#balls').appendChild(b.w)}
+function setDigit(b,v){b.txt.textContent=v;b.txt.classList.toggle('q',v==='?')}
+function resetBalls(){balls.forEach(b=>{stopFlicker(b);b.w.className='pball idle-bob';setDigit(b,'?')})}
+function startSpin(b){b.w.className='pball spin';clearInterval(b.timer);b.timer=setInterval(()=>setDigit(b,Math.floor(Math.random()*RANGE[b.i])),70)}
+function stopFlicker(b){clearInterval(b.timer);b.timer=null}
+function land(b,d){stopFlicker(b);setDigit(b,d);b.w.className='pball';void b.w.offsetWidth;b.w.className='pball land'}
+function showStatic(b,d){stopFlicker(b);setDigit(b,d);b.w.className='pball'}
+
+/* ---------- confetti ---------- */
+const cc=$('#confetti').getContext('2d');let parts=[],confRaf=null;
+function confetti(){const cols=['#f7e3a1','#e9c46a','#c8323a','#d9f24a','#ffffff','#4dff88'];
+  for(let i=0;i<260;i++)parts.push({x:960+(Math.random()-.5)*400,y:600,vx:(Math.random()-.5)*26,vy:-10-Math.random()*20,r:6+Math.random()*8,c:cols[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3,life:0});
+  if(!confRaf)confRaf=requestAnimationFrame(cstep)}
+function cstep(){cc.clearRect(0,0,1920,1080);parts=parts.filter(p=>p.y<1120&&p.life<400);
+  for(const p of parts){p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;cc.save();cc.translate(p.x,p.y);cc.rotate(p.a);cc.fillStyle=p.c;cc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cc.restore()}
+  confRaf=parts.length?requestAnimationFrame(cstep):null}
+
+/* ---------- state -> screen ---------- */
+let shownId=null,shownStep=0,first=true,queue=Promise.resolve(),lastWinners=0;
+function scene(name){$('#idle').classList.toggle('off',name!=='idle');$('#draw').classList.toggle('off',name!=='draw');name==='idle'?startIdle():stopIdle()}
+function setPrize(p){const e=$('#prize');if(e.textContent!==(p||'Raffle Draw')){e.textContent=p||'Raffle Draw';e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap')}}
+function strip(ws){const last=ws.slice(-6);$('#strip').innerHTML=last.map((w,i)=>`<div class="chip ${i===last.length-1&&ws.length>lastWinners&&!first?'new':''}">${esc(w.prize||'Raffle')} <b>${w.number}</b></div>`).join('');}
+function showWinner(n,animate){$('#winNum').textContent=n;const w=$('#winner');w.classList.remove('on');if(animate)void w.offsetWidth;w.classList.add('on');balls.forEach(b=>b.w.classList.add('won'))}
+function hideWinner(){$('#winner').classList.remove('on')}
+
+async function animateStep(r,k){
+  if(k===1){hideWinner();balls.forEach(startSpin);rollStart();await wait(2200)}
+  else await wait(k===3?2400:1200);
+  const bi=r.order[k-1];land(balls[bi],r.digits[bi]);ding();
+  if(k===3){rollStop();await wait(700);showWinner(r.number,true);fanfare();confetti()}
+}
+function render(S){
+  soundOn=S.sound!==false;if(!soundOn)rollStop();
+  const r=S.round;
+  if(!r){scene('idle');shownId=null;shownStep=0;rollStop();hideWinner();resetBalls();strip(S.winners);lastWinners=S.winners.length;first=false;return}
+  scene('draw');setPrize(r.prize);
+  if(r.id!==shownId){
+    queue=Promise.resolve();shownId=r.id;
+    if(first){ // TV opened or refreshed mid-draw: show it as it stands, no replay
+      resetBalls();r.order.slice(0,r.step).forEach(i=>showStatic(balls[i],r.digits[i]));
+      if(r.step>0&&r.step<3)r.order.slice(r.step).forEach(i=>startSpin(balls[i]));
+      if(r.step>=3)showWinner(r.number,false);
+      shownStep=r.step;
+    }else{resetBalls();hideWinner();shownStep=0}
+  }
+  while(shownStep<r.step){const k=++shownStep;queue=queue.then(()=>animateStep(r,k))}
+  queue.then(()=>{strip(S.winners);lastWinners=S.winners.length});
+  first=false;
+}
+
+resetBalls();startIdle();
+await connect(render,e=>{const s=$('#status');s.textContent=e.code==='permission-denied'?'Firestore: walang permiso':'Offline — naghihintay ng koneksyon…';s.classList.add('on')});
 </script>
 </body>
 </html>
