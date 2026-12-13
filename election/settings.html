@@ -101,11 +101,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .sidefoot{border-top:1px solid var(--line);margin-top:8px;padding:12px 10px 6px;display:flex;flex-direction:column;gap:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1}
-#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}
-#login form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;width:min(360px,100%);display:flex;flex-direction:column;gap:10px}
-#login input{font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px}
-#login label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
-#login .err{color:var(--red);font-size:14px;min-height:1em}
 </style>
 </head>
 <body>
@@ -131,21 +126,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <main class="main" id="main"></main>
 </div>
 <div class="toast" id="toast"></div>
-<div id="login" hidden><form id="loginf">
-  <h2 style="font-size:20px">Sign in to run the election</h2>
-  <label>Username<input id="lu" autocomplete="username" required></label>
-  <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
-  <div class="err" id="lerr"></div>
-  <button class="primary big">Sign in</button>
-  <button type="button" id="lg">Sign in with Google</button>
-</form></div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import CFG from '../config.js';
-const app=initializeApp(CFG.firebase.atmos1),auth=getAuth(app),REF=doc(getFirestore(app),'pklmng-ccpc-election','2026');
+const app=initializeApp(CFG.firebase.atmos1),REF=doc(getFirestore(app),'pklmng-ccpc-election','2026');
 const KEY='ccpc-election-2026';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,7 +142,7 @@ function fresh(){return{v:1,screen:'welcome',current:0,showCounts:false,sound:tr
   P('vpf','VP for Finance and Admin'),P('vph','VP for Facilities and Hospitality'),P('sec','Secretary',true),P('tre','Treasurer',true)]}}
 let S=null;
 // stored as one JSON string: no Firestore type quirks (undefined fields, nested arrays)
-function save(){setDoc(REF,{json:JSON.stringify(S),updatedAtMs:Date.now()}).catch(e=>{console.warn(e);toast(e.code==='permission-denied'?'This account cannot save the election':'Not saved. Check the Wi-Fi.')})}
+function save(){setDoc(REF,{json:JSON.stringify(S),updatedAtMs:Date.now()}).catch(e=>{console.warn(e);toast(e.code==='permission-denied'?'Not allowed to save. Check the Firestore rules.':'Not saved. Check the Wi-Fi.')})}
 function emit(type,extra={}){S.event={id:Date.now()+'-'+uid(),type,...extra};save();draw()}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
 const cur=()=>S.positions[S.current];
@@ -275,22 +261,13 @@ document.addEventListener('click',e=>{if(e.target.matches('input')||e.target.clo
 document.addEventListener('change',e=>{if(e.target.dataset.act==='toggle'){const q=S.positions[+e.target.dataset.i];q.enabled=e.target.checked;save();draw();toast(q.name+(q.enabled?' included':' switched off'))}});
 $('#openTv').onclick=()=>window.open('tv.html','ccpc-tv');
 
-/* ---------- sign in + live sync ---------- */
-let unsub=null;
-onAuthStateChanged(auth,u=>{
-  if(unsub){unsub();unsub=null}
-  $('#login').hidden=!!u;if(!u)return;
-  unsub=onSnapshot(REF,snap=>{
-    if(snap.metadata.hasPendingWrites)return; // our own save echoing back
-    if(!snap.exists()){S=fresh();save();draw();return}
-    const raw=snap.data().json;if(S&&raw===JSON.stringify(S))return;
-    S=JSON.parse(raw);draw(); // first load, or another admin device changed it
-  },e=>{console.warn(e);signOut(auth);$('#lerr').textContent=e.code==='permission-denied'?'This account cannot run the election.':'Could not load. Sign in again.'});
-});
-$('#loginf').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase();$('#lerr').textContent='';
-  try{await signInWithEmailAndPassword(auth,u.includes('@')?u:u+'@picklemanage.app',$('#lp').value);$('#lp').value=''}
-  catch(err){$('#lerr').textContent=err.code==='auth/network-request-failed'?'No connection.':'Wrong username or password.'}};
-$('#lg').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(err=>{$('#lerr').textContent=err.message});
+/* ---------- live sync (no login) ---------- */
+onSnapshot(REF,snap=>{
+  if(snap.metadata.hasPendingWrites)return; // our own save echoing back
+  if(!snap.exists()){S=fresh();save();draw();return}
+  const raw=snap.data().json;if(S&&raw===JSON.stringify(S))return;
+  S=JSON.parse(raw);draw(); // first load, or another admin device changed it
+},e=>{console.warn(e);toast(e.code==='permission-denied'?'Not allowed to load. Check the Firestore rules.':'Could not load. Check the Wi-Fi.')});
 </script>
 </body>
 </html>
