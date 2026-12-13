@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCPC Christmas Party 2026 — A: Gold &amp; Pine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,700&family=Montserrat:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#06251c;--pine2:#0b3a2b;--gold:#e9c46a;--gold2:#f7e3a1;--red:#c8323a;--cream:#fbf3e4;--ball:#d9f24a;--T:18s}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(233,196,106,.2),transparent 70%),
+             radial-gradient(ellipse 120% 90% at 50% 40%,var(--pine2),var(--pine) 65%,#031510);
+  font-family:'Montserrat',system-ui,sans-serif;color:var(--cream)}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:9}
+.lights{position:absolute;top:0;left:0;width:100%;height:140px;z-index:6}
+.corner{position:absolute;width:520px;height:520px;z-index:4}
+.corner.bl{left:-60px;bottom:-60px}.corner.br{right:-60px;bottom:-60px;transform:scaleX(-1)}
+.drop{position:absolute;left:50%;top:0;width:0;z-index:7}
+.ornament{position:absolute;left:-110px;top:0;width:220px;height:430px;overflow:visible;
+  transform-origin:110px 0;animation:sway 6s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(217,242,74,.35))}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.content{position:absolute;left:0;right:0;top:450px;text-align:center;z-index:8}
+.club{font-weight:700;letter-spacing:.55em;font-size:30px;color:var(--gold2);text-transform:uppercase;padding-left:.55em}
+.title{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:150px;line-height:1.05;margin-top:18px}
+.title .w1 span{color:var(--gold2);text-shadow:0 6px 24px rgba(0,0,0,.45)}
+.title .w2{font-style:italic;color:var(--red);display:inline-block;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+.title span{display:inline-block}
+.year{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:64px;color:var(--gold);letter-spacing:.3em;padding-left:.3em}
+.rule{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:30px;font-weight:700;font-size:32px;letter-spacing:.18em;text-transform:uppercase}
+.rule .line{width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--gold));transform-origin:right}
+.rule .line.r{background:linear-gradient(270deg,transparent,var(--gold));transform-origin:left}
+.rule .dot{color:var(--red)}
+.tag{font-family:'Great Vibes',cursive;font-size:80px;margin-top:24px;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.veil{position:absolute;inset:0;background:#020c08;z-index:20;pointer-events:none;opacity:0}
+
+/* ---------- TIMELINE (restarts every --T) ---------- */
+.play .bulb{animation:bulbOn .25s calc(var(--i)*55ms) both, twinkle 2.4s calc(2.2s + var(--j)*1s) ease-in-out infinite}
+@keyframes bulbOn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.play .drop{animation:drop 1.6s 1.4s cubic-bezier(.34,1.56,.5,1) both}
+@keyframes drop{from{transform:translateY(-560px)}to{transform:none}}
+.play .corner.bl{animation:growL 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
+.play .corner.br{animation:growR 1.4s .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growL{from{transform:translate(-300px,300px)}to{transform:none}}
+@keyframes growR{from{transform:scaleX(-1) translate(-300px,300px)}to{transform:scaleX(-1)}}
+.play .club{animation:spacing 1.4s 3s ease-out both}
+@keyframes spacing{from{opacity:0;letter-spacing:1.2em}to{opacity:1;letter-spacing:.55em}}
+.play .w1 span{animation:rise .7s calc(3.6s + var(--i)*80ms) cubic-bezier(.2,1.4,.4,1) both,
+                          glint 1s calc(10s + var(--i)*70ms) ease-in-out both}
+@keyframes rise{from{opacity:0;transform:translateY(80px) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes glint{0%,100%{filter:none}50%{filter:brightness(1.7) drop-shadow(0 0 18px #fff6d0)}}
+.play .w2{animation:slideIn .9s 4.6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(160px) skewX(-12deg)}to{opacity:1;transform:none}}
+.play .year{animation:pop .8s 5.4s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.play .rule .line{animation:grow 1s 6s ease-out both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.play .rule .txt{animation:fade .8s 6.3s both}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.play .tag{animation:wipe 1.8s 7.2s ease-in-out both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.play .veil{animation:veilOut .8s both, veilIn 1.2s calc(var(--T) - 1.2s) forwards}
+@keyframes veilOut{from{opacity:1}to{opacity:0}}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg class="lights" viewBox="0 0 1920 140" id="lights"></svg>
+  <svg class="corner bl" viewBox="0 0 520 520" id="pineL"></svg>
+  <svg class="corner br" viewBox="0 0 520 520" id="pineR"></svg>
+  <div class="drop">
+    <svg class="ornament" viewBox="0 0 220 430">
+      <defs>
+        <radialGradient id="ballG" cx="38%" cy="35%" r="70%"><stop offset="0%" stop-color="#f4ff9a"/><stop offset="55%" stop-color="#d9f24a"/><stop offset="100%" stop-color="#7f9612"/></radialGradient>
+        <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#9c7a2a"/><stop offset=".5" stop-color="#f7e3a1"/><stop offset="1" stop-color="#9c7a2a"/></linearGradient>
+        <clipPath id="ballClip"><circle cx="110" cy="320" r="100"/></clipPath>
+      </defs>
+      <line x1="110" y1="-600" x2="110" y2="196" stroke="#e9c46a" stroke-width="3"/>
+      <path d="M110 150 C80 120 60 150 82 162 C95 170 105 158 110 150 Z" fill="#c8323a"/>
+      <path d="M110 150 C140 120 160 150 138 162 C125 170 115 158 110 150 Z" fill="#c8323a"/>
+      <circle cx="110" cy="152" r="8" fill="#8e1a1f"/>
+      <circle cx="110" cy="320" r="100" fill="url(#ballG)"/>
+      <g clip-path="url(#ballClip)" fill="#7f9612" opacity=".55" id="holes"></g>
+      <ellipse cx="78" cy="282" rx="26" ry="16" fill="#fff" opacity=".45" transform="rotate(-30 78 282)"/>
+      <rect x="88" y="196" width="44" height="30" rx="5" fill="url(#capG)"/>
+      <path d="M100 196 Q110 178 120 196" fill="none" stroke="#e9c46a" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="content">
+    <div class="club">Calapan City Pickleball Club</div>
+    <div class="title"><span class="w1" data-split>Christmas</span> <span class="w2">Party</span></div>
+    <div class="year">2026</div>
+    <div class="rule"><span class="line"></span><span class="txt">December 13, 2026 <span class="dot">✦</span> PKL BOX</span><span class="line r"></span></div>
+    <div class="tag">Dink, Drink &amp; Be Merry</div>
+  </div>
+  <canvas id="snow" width="1920" height="1080"></canvas>
+  <div class="veil"></div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+document.querySelectorAll('[data-split]').forEach(n=>{n.innerHTML=[...n.textContent].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')});
+
+const holes=document.getElementById('holes');
+[[110,320],[110,262],[110,378],[60,300],[160,300],[60,350],[160,350],[85,230],[135,230],[85,410],[135,410],[25,325],[195,325],[70,255],[150,255]].forEach(([x,y])=>holes.appendChild(el('circle',{cx:x,cy:y,r:11})));
+
+const lights=document.getElementById('lights'),colors=['#ff4d4d','#ffd25e','#4dff88','#5ec8ff','#ff8ae2'];let bi=0;
+function strand(x0,x1){const mx=(x0+x1)/2,y0=10,yc=90,n=16;
+  lights.appendChild(el('path',{d:`M${x0} ${y0} Q${mx} ${yc} ${x1} ${y0}`,stroke:'#1b120a',fill:'none','stroke-width':3}));
+  for(let i=1;i<n;i++){const t=i/n,x=(1-t)**2*x0+2*(1-t)*t*mx+t*t*x1,y=(1-t)**2*y0+2*(1-t)*t*yc+t*t*y0,c=colors[bi%5];
+    lights.appendChild(el('rect',{x:x-5,y:y-2,width:10,height:10,rx:2,fill:'#3a2a12'}));
+    lights.appendChild(el('ellipse',{cx:x,cy:y+20,rx:9,ry:14,fill:c,class:'bulb',
+      style:`--i:${bi};--j:${Math.random()};transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 10px ${c})`}));bi++;}}
+strand(-20,960);strand(960,1940);
+
+function pine(svg){let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<60;i++){const a=r()*Math.PI/2,d=80+r()*360,x=Math.cos(a)*d*.9,y=520-Math.sin(a)*d*.9,len=60+r()*90,ang=-r()*90;
+    const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`});
+    g.appendChild(el('line',{x1:0,y1:0,x2:len,y2:0,stroke:'#2f1d0e','stroke-width':3}));
+    for(let k=6;k<len;k+=7){g.appendChild(el('line',{x1:k,y1:0,x2:k+12,y2:-12,stroke:i%3?'#14533a':'#1d6b4a','stroke-width':3,'stroke-linecap':'round'}));
+      g.appendChild(el('line',{x1:k,y1:0,x2:k+12,y2:12,stroke:i%2?'#0f4430':'#1a5e41','stroke-width':3,'stroke-linecap':'round'}));}
+    svg.appendChild(g);}
+  [[150,420,'#c8323a'],[260,470,'#e9c46a'],[90,330,'#e9c46a'],[330,430,'#c8323a'],[200,360,'#f4ff9a']].forEach(([x,y,c])=>{
+    svg.appendChild(el('circle',{cx:x,cy:y,r:18,fill:c}));svg.appendChild(el('circle',{cx:x-6,cy:y-6,r:5,fill:'#fff',opacity:.5}))});}
+pine(document.getElementById('pineL'));pine(document.getElementById('pineR'));
+
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');
+const flakes=Array.from({length:180},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*3.5,s:.4+Math.random()*1.2,d:Math.random()*6.28}));
+(function tick(){cx.clearRect(0,0,1920,1080);for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>1090){f.y=-10;f.x=Math.random()*1920}
+  cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fillStyle=`rgba(255,255,255,${.35+f.r/6})`;cx.fill()}requestAnimationFrame(tick)})();
+
+/* Loop the sequence */
+const T=parseFloat(getComputedStyle(stage).getPropertyValue('--T'))*1000;
+function play(){stage.classList.remove('play');void stage.offsetWidth;stage.classList.add('play')}
+play();setInterval(play,T);
+</script>
+</body>
+</html>
