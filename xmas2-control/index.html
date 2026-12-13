@@ -82,13 +82,15 @@ ol li small{color:var(--muted);font-size:13px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module">
-import { connect, fresh } from './raffle-store.js';
-import { newRound } from './raffle-logic.js';
+<script src="../xmas2/raffle-logic.js"></script>
+<script src="../xmas2/raffle-store.js"></script>
+<script>
+(async () => {
+const { connect, fresh } = RaffleStore, { newRound } = RaffleLogic;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S = null, store = null, busyUntil = 0, prizeDirty = false;
-const COOLDOWN = 2600; // let the TV finish a ball before the next press
+const COOLDOWN = 3400; // let the TV finish a ball (throw + bounce + settle) before the next press
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
 function save(){ if(store) store.save(S); draw(); }
@@ -124,7 +126,7 @@ $('#spin').onclick = () => {
   if(!S.round || S.round.step >= 3) { S.round = newRound(S.prize); }
   S.round.step++;
   if(S.round.step === 3) S.winners.push({ id: S.round.id, prize: S.round.prize, number: S.round.number, at: now });
-  busyUntil = now + (S.round.step === 1 ? COOLDOWN + 600 : COOLDOWN);
+  busyUntil = now + (S.round.step === 1 ? COOLDOWN + 1000 : S.round.step === 3 ? COOLDOWN + 1200 : COOLDOWN);
   $('#spin').disabled = true; setTimeout(() => { $('#spin').disabled = false; draw(); }, busyUntil - now);
   save();
 };
@@ -149,13 +151,14 @@ $('#resetBtn').onclick = () => {
   const keep = { prize: S.prize, sound: S.sound }; S = { ...fresh(), ...keep }; save(); toast('Na-reset na');
 };
 
-const q = location.search; $('#tvLink').href = './' + q;
+const q = location.search; $('#tvLink').href = '../xmas2/index.html' + q;
 store = await connect(st => {
   S = st; $('#sync').textContent = store?.local ? 'Local mode (test)' : 'Live · naka-sync sa TV'; $('#sync').className = 'sync ok'; draw();
 }, e => {
   $('#sync').textContent = 'Hindi naka-sync'; $('#sync').className = 'sync bad';
   toast(e.code === 'permission-denied' ? 'Ayaw i-save ng Firestore (rules).' : 'Hindi ma-save. I-check ang Wi-Fi.');
 });
+})();
 </script>
 </body>
 </html>

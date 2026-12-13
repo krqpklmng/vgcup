@@ -68,25 +68,8 @@ canvas{position:absolute;inset:0;pointer-events:none}
 .dhead small{display:block;font-weight:800;font-size:28px;letter-spacing:.5em;color:var(--gold2);padding-left:.5em}
 .prize{font-family:'Great Vibes',cursive;font-size:120px;line-height:1.15;color:var(--cream);text-shadow:0 0 30px rgba(233,196,106,.45);min-height:140px}
 .prize.swap{animation:fade .7s both}
-.balls{position:absolute;left:0;right:0;top:380px;display:flex;justify-content:center;gap:90px}
-.pball{position:relative;width:320px;height:320px}
-.pball svg{width:100%;height:100%;overflow:visible}
-.pball .spinner{transform-origin:160px 160px}
-.pball.spin .spinner{animation:roll .55s linear infinite}
-@keyframes roll{to{transform:rotate(360deg)}}
-.pball.spin .digit{filter:blur(2px)}
-.pball.land .spinner{animation:land .8s cubic-bezier(.3,1.8,.5,1) both}
-@keyframes land{0%{transform:scale(1.25) rotate(-25deg)}100%{transform:none}}
-.pball.land .ring{opacity:1;animation:ring 1.2s ease-out both}
-@keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}
-.ring{opacity:0;transform-origin:160px 160px}
-.pball.won .glow{opacity:1;animation:wglow 1.6s ease-in-out infinite}
-.glow{opacity:0}
-@keyframes wglow{0%,100%{filter:drop-shadow(0 0 20px #f7e3a1)}50%{filter:drop-shadow(0 0 60px #f7e3a1)}}
-.digit{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:150px;fill:#0b3a2b}
-.digit.q{fill:#a9b8b0}
-.idle-bob{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+#three{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
+.dhead,.winner,.strip{z-index:2}
 .winner{position:absolute;left:0;right:0;top:760px;text-align:center;opacity:0}
 .winner.on{animation:winIn 1s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes winIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
@@ -148,7 +131,7 @@ canvas{position:absolute;inset:0;pointer-events:none}
       <small>CCPC CHRISTMAS PARTY 2026 · RAFFLE DRAW</small>
       <div class="prize" id="prize"></div>
     </div>
-    <div class="balls" id="balls"></div>
+    <canvas id="three" width="1920" height="1080"></canvas>
     <div class="winner" id="winner"><small>WINNER</small><b id="winNum"></b></div>
     <div class="strip" id="strip"></div>
   </section>
@@ -159,8 +142,11 @@ canvas{position:absolute;inset:0;pointer-events:none}
 <div id="start"><b>CCPC Raffle Draw</b>I-click kahit saan para i-on ang tunog at full screen.<br><small>Pindutin ang F para sa full screen anumang oras.</small></div>
 <div id="status"></div>
 
-<script type="module">
-import { connect } from './raffle-store.js';
+<script src="three.min.js"></script>
+<script src="raffle-logic.js"></script>
+<script src="raffle-store.js"></script>
+<script>
+(async () => {
 const stage=document.getElementById('stage'),$=s=>document.querySelector(s);
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
@@ -168,10 +154,9 @@ const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementN
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-/* ---------- decor ---------- */
+/* ---------- decor (same as the backdrop) ---------- */
 document.querySelectorAll('[data-split]').forEach(n=>{n.innerHTML=[...n.textContent].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')});
-const HOLES=[[110,320],[110,262],[110,378],[60,300],[160,300],[60,350],[160,350],[85,230],[135,230],[85,410],[135,410],[25,325],[195,325],[70,255],[150,255]];
-HOLES.forEach(([x,y])=>$('#holes').appendChild(el('circle',{cx:x,cy:y,r:11})));
+[[110,320],[110,262],[110,378],[60,300],[160,300],[60,350],[160,350],[85,230],[135,230],[85,410],[135,410],[25,325],[195,325],[70,255],[150,255]].forEach(([x,y])=>$('#holes').appendChild(el('circle',{cx:x,cy:y,r:11})));
 const lights=$('#lights'),colors=['#ff4d4d','#ffd25e','#4dff88','#5ec8ff','#ff8ae2'];let bi=0;
 function strand(x0,x1){const mx=(x0+x1)/2,y0=10,yc=90,n=16;
   lights.appendChild(el('path',{d:`M${x0} ${y0} Q${mx} ${yc} ${x1} ${y0}`,stroke:'#1b120a',fill:'none','stroke-width':3}));
@@ -193,8 +178,6 @@ const sc=$('#snow').getContext('2d');
 const flakes=Array.from({length:160},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*3.5,s:.4+Math.random()*1.2,d:Math.random()*6.28}));
 (function tick(){sc.clearRect(0,0,1920,1080);for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>1090){f.y=-10;f.x=Math.random()*1920}
   sc.beginPath();sc.arc(f.x,f.y,f.r,0,6.28);sc.fillStyle=`rgba(255,255,255,${.35+f.r/6})`;sc.fill()}requestAnimationFrame(tick)})();
-
-/* idle loop */
 const idle=$('#idle'),T=parseFloat(getComputedStyle(stage).getPropertyValue('--T'))*1000;let idleTimer=null;
 function playIdle(){idle.classList.remove('play');void idle.offsetWidth;idle.classList.add('play')}
 function startIdle(){if(idleTimer)return;playIdle();idleTimer=setInterval(playIdle,T)}
@@ -205,45 +188,103 @@ let AC=null,soundOn=true,rollTimer=null;
 function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
 function tone(f,t0,dur,type='sine',vol=.25){if(!soundOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
-function hit(vol){if(!soundOn||!AC)return;const n=AC.sampleRate*.06,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+function hit(vol,freq=900){if(!soundOn||!AC)return;const n=AC.sampleRate*.06,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
-  s.buffer=b;f.type='bandpass';f.frequency.value=900;g.gain.value=vol;s.connect(f).connect(g).connect(AC.destination);s.start()}
-function rollStart(){if(rollTimer)return;let k=0;rollTimer=setInterval(()=>hit(.35+.25*Math.sin(k++/3)),55)}
+  s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(AC.destination);s.start()}
+function rollStart(){if(rollTimer)return;let k=0;rollTimer=setInterval(()=>hit(.3+.2*Math.sin(k++/3)),55)}
 function rollStop(){clearInterval(rollTimer);rollTimer=null}
+function thud(v){hit(Math.min(.9,.15+v*.05),260)}
 function ding(){if(!AC)return;const t=AC.currentTime;tone(880,t,.6,'triangle',.3);tone(1320,t+.02,.8,'sine',.15)}
 function fanfare(){if(!AC)return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.14,.5,'triangle',.28));
   [523,659,784].forEach(f=>tone(f,t+.62,1.4,'triangle',.18));tone(1047,t+.62,1.6,'sine',.22)}
 $('#start').onclick=()=>{ac().resume();$('#start').classList.add('gone');document.documentElement.requestFullscreen?.().catch(()=>{})};
 addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}});
 
-/* ---------- balls ---------- */
-const RANGE=[3,10,10];const balls=[];
+/* ---------- 3D pickleball dice ---------- */
+try{await Promise.race([document.fonts.load('900 120px "Playfair Display"'),wait(1500)])}catch(e){}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),R=1,G=32,SLOTS=[-2.7,0,2.7];
+const renderer=new THREE.WebGLRenderer({canvas:$('#three'),antialias:true,alpha:true});
+renderer.setPixelRatio(1);renderer.setSize(1920,1080,false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(26,1920/1080,.1,100);
+camera.position.set(0,3.2,15.5);camera.lookAt(0,.55,0);
+scene.add(new THREE.HemisphereLight(0xfff4dc,0x0b3a2b,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-4,9,7);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.radius=6;scene.add(sun);
+const rim=new THREE.PointLight(0xf7e3a1,40,30);rim.position.set(3,4,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.ShadowMaterial({opacity:.45}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+function fib(n){const out=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-(i+.5)/n*2,r=Math.sqrt(1-y*y),t=ga*i;out.push(V(Math.cos(t)*r,y,Math.sin(t)*r))}return out}
+function capGeo(angle,lift){ // spherical cap around +Y, UVs projected flat so a texture reads like a sticker
+  const g=new THREE.SphereGeometry(R*lift,40,8,0,Math.PI*2,0,angle),p=g.attributes.position,uv=g.attributes.uv,s=R*lift*Math.sin(angle);
+  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/(2*s),.5-p.getZ(i)/(2*s));uv.needsUpdate=true;return g}
+function digitTex(d){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#fffdf6';x.beginPath();x.arc(128,128,124,0,7);x.fill();
+  x.lineWidth=12;x.strokeStyle='#e9c46a';x.beginPath();x.arc(128,128,116,0,7);x.stroke();
+  x.fillStyle='#0b3a2b';x.font='900 168px "Playfair Display", Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(d),128,140);
+  if(d===6||d===9){x.fillRect(88,214,80,12)} // tells 6 from 9, like real dice
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const TEX=[...Array(10)].map((_,d)=>digitTex(d));
+const holeMat=new THREE.MeshStandardMaterial({color:0x7d951a,roughness:.9});
+const holeGeo=capGeo(.13,1.002),digitGeo=capGeo(.36,1.004);
+const Y=V(0,1,0);
 function makeBall(i){
-  const w=document.createElement('div');w.className='pball';
-  const svg=el('svg',{viewBox:'0 0 320 320'});
-  svg.appendChild(el('circle',{cx:160,cy:160,r:150,class:'ring',fill:'none',stroke:'#f7e3a1','stroke-width':8}));
-  const glow=el('g',{class:'glow'});glow.appendChild(el('circle',{cx:160,cy:160,r:148,fill:'none',stroke:'#f7e3a1','stroke-width':6}));svg.appendChild(glow);
-  const sp=el('g',{class:'spinner'});
-  sp.appendChild(el('circle',{cx:160,cy:160,r:140,fill:`url(#bg${i})`}));
-  const defs=el('defs',{});const rg=el('radialGradient',{id:`bg${i}`,cx:'36%',cy:'32%',r:'72%'});
-  [['0','#f4ff9a'],['.55','#d9f24a'],['1','#7f9612']].forEach(([o,c])=>rg.appendChild(el('stop',{offset:o,'stop-color':c})));defs.appendChild(rg);svg.prepend(defs);
-  const hg=el('g',{fill:'#7f9612',opacity:.55});
-  for(let k=0;k<12;k++){const a=k*Math.PI/6,rr=118;hg.appendChild(el('circle',{cx:160+Math.cos(a)*rr,cy:160+Math.sin(a)*rr,r:11}))}
-  sp.appendChild(hg);
-  sp.appendChild(el('circle',{cx:160,cy:160,r:88,fill:'#fff',stroke:'#e9c46a','stroke-width':5}));
-  const txt=el('text',{x:160,y:164,'text-anchor':'middle','dominant-baseline':'central',class:'digit q'});txt.textContent='?';sp.appendChild(txt);
-  sp.appendChild(el('ellipse',{cx:110,cy:92,rx:36,ry:18,fill:'#fff',opacity:.35,transform:'rotate(-32 110 92)'}));
-  svg.appendChild(sp);w.appendChild(svg);
-  w.style.animationDelay=(i*.3)+'s';
-  return {w,txt,timer:null,i};
+  const labels=i===0?[0,1,2,0,1,2,0,1,2,1]:[0,1,2,3,4,5,6,7,8,9];
+  const pos=new THREE.Group(),spin=new THREE.Group();pos.add(spin);scene.add(pos);
+  const coreMat=new THREE.MeshStandardMaterial({color:0xd6ef3e,roughness:.45,emissive:0xf7e3a1,emissiveIntensity:0});
+  const core=new THREE.Mesh(new THREE.SphereGeometry(R,64,48),coreMat);core.castShadow=true;spin.add(core);
+  const dirs=fib(10),faces=[];
+  labels.forEach((lab,k)=>{const q=new THREE.Quaternion().setFromUnitVectors(Y,dirs[k]);
+    const m=new THREE.Mesh(digitGeo,new THREE.MeshStandardMaterial({map:TEX[lab],roughness:.35,transparent:true}));
+    m.quaternion.copy(q);spin.add(m);faces.push({lab,dir:dirs[k],q})});
+  fib(70).forEach(d=>{if(dirs.every(dd=>d.angleTo(dd)>.55)){const h=new THREE.Mesh(holeGeo,holeMat);h.quaternion.setFromUnitVectors(Y,d);spin.add(h)}});
+  const b={i,pos,spin,coreMat,faces,mode:'hidden',y:-5,vy:0,w:V(1,0,0),wMag:0,land:null,won:false,t:0};
+  pos.position.set(SLOTS[i],-5,0);pos.visible=false;return b}
+const balls=[0,1,2].map(makeBall);
+
+function finalQuat(b,digit){ // spin orientation that faces this digit to the camera, upright
+  const f=b.faces.find(f=>f.lab===digit)||b.faces[0];
+  const xl=V(1,0,0).applyQuaternion(f.q),yl=V(0,0,-1).applyQuaternion(f.q),zl=f.dir.clone();
+  const c=camera.position.clone().sub(V(SLOTS[b.i],R,0)).normalize(),yw=V(0,1,0).sub(c.clone().multiplyScalar(c.y)).normalize(),xw=yw.clone().cross(c);
+  const Ml=new THREE.Matrix4().makeBasis(xl,yl,zl),Mw=new THREE.Matrix4().makeBasis(xw,yw,c);
+  return new THREE.Quaternion().setFromRotationMatrix(Mw.multiply(Ml.transpose()))}
+function randAxis(){return V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize()}
+function throwIn(b,delay){b.mode='tumble';b.won=false;b.pos.visible=true;b.y=7+delay*6;b.vy=0;b.w=randAxis();b.wMag=8+Math.random()*4;b.coreMat.emissiveIntensity=0;b.spin.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(randAxis(),Math.random()*6))}
+function landBall(b,digit){return new Promise(res=>{
+  const qf=finalQuat(b,digit),q0=b.spin.quaternion.clone(),d=q0.clone().multiply(qf.clone().invert());
+  if(d.w<0){d.x*=-1;d.y*=-1;d.z*=-1;d.w*=-1}
+  const ang=2*Math.acos(Math.min(1,d.w)),s=Math.sqrt(1-d.w*d.w),axis=s<1e-4?V(0,1,0):V(d.x/s,d.y/s,d.z/s);
+  b.mode='land';b.vy=Math.max(b.vy,0)+10.5;b.land={qf,axis,ang:ang+Math.PI*2*3,t:0,dur:2.0,res}})}
+function restAt(b,digit){b.mode='rest';b.pos.visible=true;b.y=R;b.vy=0;b.spin.quaternion.copy(finalQuat(b,digit))}
+function hideBalls(){balls.forEach(b=>{b.mode='hidden';b.pos.visible=false;b.won=false;b.coreMat.emissiveIntensity=0})}
+const ease=t=>1-Math.pow(1-t,3);
+let last=performance.now(),drawOn=false;
+function frame(now){const total=Math.min(.25,(now-last)/1000);last=now;
+  if(drawOn){
+    const n=Math.max(1,Math.ceil(total/(1/120))),dt=total/n; // fixed small steps: real-time even on a slow PC
+    for(let s=0;s<n;s++)step(dt,now);
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(frame)}
+function step(dt,now){
+    for(const b of balls){if(b.mode==='hidden')continue;
+      if(b.mode==='tumble'||b.mode==='land'){
+        b.vy-=G*dt;b.y+=b.vy*dt;
+        if(b.y<R){b.y=R;const v=-b.vy;if(v>2.5)thud(v);b.vy=v>2?v*(b.mode==='land'?.48:.35):0;
+          if(b.mode==='tumble'&&b.vy===0){b.vy=4+Math.random()*3.5;b.w.lerp(randAxis(),.6).normalize()}}
+      }
+      if(b.mode==='tumble'){b.spin.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(b.w,b.wMag*dt))}
+      if(b.mode==='land'){const L=b.land;L.t+=dt;const e=ease(Math.min(1,L.t/L.dur));
+        b.spin.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(L.axis,L.ang*(1-e)).multiply(L.qf));
+        if(L.t>=L.dur&&b.y<=R+.001&&b.vy===0){b.mode='rest';b.spin.quaternion.copy(L.qf);L.res()}}
+      if(b.won)b.coreMat.emissiveIntensity=.18+.14*Math.sin(now/300);
+      b.pos.position.y=b.y;
+    }
 }
-for(let i=0;i<3;i++){const b=makeBall(i);balls.push(b);$('#balls').appendChild(b.w)}
-function setDigit(b,v){b.txt.textContent=v;b.txt.classList.toggle('q',v==='?')}
-function resetBalls(){balls.forEach(b=>{stopFlicker(b);b.w.className='pball idle-bob';setDigit(b,'?')})}
-function startSpin(b){b.w.className='pball spin';clearInterval(b.timer);b.timer=setInterval(()=>setDigit(b,Math.floor(Math.random()*RANGE[b.i])),70)}
-function stopFlicker(b){clearInterval(b.timer);b.timer=null}
-function land(b,d){stopFlicker(b);setDigit(b,d);b.w.className='pball';void b.w.offsetWidth;b.w.className='pball land'}
-function showStatic(b,d){stopFlicker(b);setDigit(b,d);b.w.className='pball'}
+requestAnimationFrame(frame);
 
 /* ---------- confetti ---------- */
 const cc=$('#confetti').getContext('2d');let parts=[],confRaf=null;
@@ -255,40 +296,49 @@ function cstep(){cc.clearRect(0,0,1920,1080);parts=parts.filter(p=>p.y<1120&&p.l
   confRaf=parts.length?requestAnimationFrame(cstep):null}
 
 /* ---------- state -> screen ---------- */
-let shownId=null,shownStep=0,first=true,queue=Promise.resolve(),lastWinners=0;
-function scene(name){$('#idle').classList.toggle('off',name!=='idle');$('#draw').classList.toggle('off',name!=='draw');name==='idle'?startIdle():stopIdle()}
+let shownId=null,shownStep=0,first=true,queue=Promise.resolve(),lastWinners=0,gen=0;
+function scene2(name){$('#idle').classList.toggle('off',name!=='idle');$('#draw').classList.toggle('off',name!=='draw');drawOn=name==='draw';name==='idle'?startIdle():stopIdle()}
 function setPrize(p){const e=$('#prize');if(e.textContent!==(p||'Raffle Draw')){e.textContent=p||'Raffle Draw';e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap')}}
-function strip(ws){const last=ws.slice(-6);$('#strip').innerHTML=last.map((w,i)=>`<div class="chip ${i===last.length-1&&ws.length>lastWinners&&!first?'new':''}">${esc(w.prize||'Raffle')} <b>${w.number}</b></div>`).join('');}
-function showWinner(n,animate){$('#winNum').textContent=n;const w=$('#winner');w.classList.remove('on');if(animate)void w.offsetWidth;w.classList.add('on');balls.forEach(b=>b.w.classList.add('won'))}
+function strip(ws){const lastW=ws.slice(-6);$('#strip').innerHTML=lastW.map((w,i)=>`<div class="chip ${i===lastW.length-1&&ws.length>lastWinners&&!first?'new':''}">${esc(w.prize||'Raffle')} <b>${w.number}</b></div>`).join('');}
+function showWinner(n,animate){$('#winNum').textContent=n;const w=$('#winner');w.classList.remove('on');if(animate)void w.offsetWidth;w.classList.add('on');balls.forEach(b=>b.won=true)}
 function hideWinner(){$('#winner').classList.remove('on')}
 
-async function animateStep(r,k){
-  if(k===1){hideWinner();balls.forEach(startSpin);rollStart();await wait(2200)}
-  else await wait(k===3?2400:1200);
-  const bi=r.order[k-1];land(balls[bi],r.digits[bi]);ding();
-  if(k===3){rollStop();await wait(700);showWinner(r.number,true);fanfare();confetti()}
+async function animateStep(r,k,g){
+  if(g!==gen)return;
+  if(k===1){hideWinner();balls.forEach((b,i)=>throwIn(b,i*.25));rollStart();await wait(2600)}
+  else await wait(k===3?2000:900);
+  if(g!==gen)return;
+  const i=r.order[k-1];
+  if(k===3)rollStop();
+  await landBall(balls[i],r.digits[i]);
+  if(g!==gen)return;
+  ding();
+  if(k===3){await wait(500);showWinner(r.number,true);fanfare();confetti()}
 }
 function render(S){
   soundOn=S.sound!==false;if(!soundOn)rollStop();
   const r=S.round;
-  if(!r){scene('idle');shownId=null;shownStep=0;rollStop();hideWinner();resetBalls();strip(S.winners);lastWinners=S.winners.length;first=false;return}
-  scene('draw');setPrize(r.prize);
+  if(!r){gen++;scene2('idle');shownId=null;shownStep=0;rollStop();hideWinner();hideBalls();strip(S.winners);lastWinners=S.winners.length;first=false;return}
+  scene2('draw');setPrize(r.prize);
   if(r.id!==shownId){
-    queue=Promise.resolve();shownId=r.id;
+    gen++;queue=Promise.resolve();shownId=r.id;hideWinner();hideBalls();
     if(first){ // TV opened or refreshed mid-draw: show it as it stands, no replay
-      resetBalls();r.order.slice(0,r.step).forEach(i=>showStatic(balls[i],r.digits[i]));
-      if(r.step>0&&r.step<3)r.order.slice(r.step).forEach(i=>startSpin(balls[i]));
+      r.order.slice(0,r.step).forEach(i=>restAt(balls[i],r.digits[i]));
+      if(r.step>0&&r.step<3){r.order.slice(r.step).forEach(i=>throwIn(balls[i],0));rollStart()}
       if(r.step>=3)showWinner(r.number,false);
       shownStep=r.step;
-    }else{resetBalls();hideWinner();shownStep=0}
+    }else shownStep=0;
   }
-  while(shownStep<r.step){const k=++shownStep;queue=queue.then(()=>animateStep(r,k))}
-  queue.then(()=>{strip(S.winners);lastWinners=S.winners.length});
+  const g=gen;
+  while(shownStep<r.step){const k=++shownStep;queue=queue.then(()=>animateStep(r,k,g))}
+  queue.then(()=>{if(g===gen){strip(S.winners);lastWinners=S.winners.length}});
   first=false;
 }
 
-resetBalls();startIdle();
-await connect(render,e=>{const s=$('#status');s.textContent=e.code==='permission-denied'?'Firestore: walang permiso':'Offline — naghihintay ng koneksyon…';s.classList.add('on')});
+startIdle();
+await RaffleStore.connect(render,e=>{const s=$('#status');s.textContent=e.code==='permission-denied'?'Firestore: walang permiso':'Offline — naghihintay ng koneksyon…';s.classList.add('on')});
+})();
 </script>
+
 </body>
 </html>
