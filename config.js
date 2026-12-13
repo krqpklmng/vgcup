@@ -14,6 +14,10 @@ export default {
     atmos2: { projectId: 'atmos2-551ba', apiKey: 'AIzaSyDMjJQL1rJB6t5szQW1afgnbZ6xd7yUDmw' },
   },
 
+  /* Results sheet (results.html): the first game number printed for each day, in date order.
+     Games inside a day are numbered 1, 2, 3… from there, in ATMOS order. A day left out continues from the day before. */
+  gameNumberStarts: [1, 69, 213],
+
   /* Days whose schedule and scores are kept in a file (when ATMOS no longer publishes them).
      Standings and brackets still come live from that day's ATMOS session. */
   frozenDays: [

@@ -59,6 +59,9 @@
   td.off { width: 130px; }
   td.lj { width: 130px; }
   td.sig { width: 80px; }
+  tbody tr:not(.day) td { height: 13mm; }
+  td.sig { vertical-align: bottom; padding-bottom: 3mm; }
+  td.sig::after { content: ''; display: block; border-bottom: 1px solid #9aa0a6; margin: 0 4px; }
   tr.day td { background: var(--soft) !important; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 10px; padding: 5px 4px; }
   tr.flag td { background: var(--warnbg) !important; }
   tr.flag td.off { color: var(--warn); font-weight: 600; }
@@ -120,7 +123,7 @@
   <main><section class="page" id="sheet"><div class="msg"><b>Loading results…</b></div></section></main>
 </div>
 <script type="module">
-import { assignOfficials, buildRows, parseSettings, catName, clashingKeys, DEFAULT_SETTINGS } from './results-logic.js';
+import { assignOfficials, buildRows, numberRows, dayOverflow, migrateAssigned, parseSettings, catName, clashingKeys, DEFAULT_SETTINGS } from './results-logic.js';
 const REST = await import('./firestore-rest.js');
 const CFG = await import('./config.js').then(m => m.default || {}, () => ({}));
 
@@ -151,17 +154,31 @@ async function load() {
   if (!found.length) return res.some(r => r && r.error) ? fail('Can’t load the event', 'Check your connection and reload the page.') : fail('No event found', `Nothing is published for “${slug}” yet.`);
   EV.setup = REST.newest(found).data.setup || {};
   EV.days = REST.mergeDays(found).map(d => ({ ...d, inst: instances[d.instance] })).filter(d => d.inst && d.sessionId);
+  // frozen days (config.js): schedule and scores, playoffs included, from a saved file (same list as index.html)
+  (CFG.frozenDays || []).forEach(f => { if (instances[f.instance] && !EV.days.some(d => d.date === f.date)) EV.days.push({ ...f, inst: instances[f.instance] }); });
+  EV.days.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   if (!EV.days.length) return fail('No results yet', 'Results appear here once the event days are published in ATMOS.');
   const data = await Promise.all(EV.days.map(async d => {
-    const x = {}, id = encodeURIComponent(d.sessionId);
-    await Promise.all(['sch', 'st', 'bd'].map(p => REST.getDocRest(d.inst, `${COLL[p]}/${id}`).then(v => { x[p] = v; }, e => console.warn(e))));
+    const x = { date: d.date }, id = encodeURIComponent(d.sessionId);
+    let parts = ['sch', 'st', 'bd'];
+    if (d.file) {
+      // the file already has that day's playoff games; its session's live board now belongs to a later day
+      await fetch(d.file).then(r => r.json()).then(f => { x.sch = f.sch; x.st = f.st; }, e => console.warn(e));
+      parts = [];
+    }
+    await Promise.all(parts.map(p => REST.getDocRest(d.inst, `${COLL[p]}/${id}`).then(v => { x[p] = v; }, e => console.warn(e))));
     return x;
   }));
   ready(data);
 }
 
+const STARTS = Array.isArray(CFG.gameNumberStarts) ? CFG.gameNumberStarts : [];
 function ready(data) {
-  ROWS = buildRows(data);
+  // officials saved before 2026-12-13 are keyed d{i}: by position among the live (not frozen) days; move them to date keys
+  const live = EV.days.filter(d => !d.file).map(d => d.date), before = JSON.stringify(S.assigned);
+  S.assigned = migrateAssigned(S.assigned, live);
+  if (JSON.stringify(S.assigned) !== before) save();
+  ROWS = numberRows(buildRows(data), STARTS);
   CODES = [...new Set(ROWS.map(r => r.cat).filter(Boolean))].sort();
   renderSettings(); render();
 }
@@ -238,7 +255,8 @@ function showStatus() {
   const n = ROWS.length, a = ROWS.filter(r => S.assigned[r.key]).length, flags = ROWS.filter(r => S.assigned[r.key]?.flag).length, clash = clashingKeys(ROWS, S.assigned).length;
   const base = !n ? '' : !a ? 'Officials not assigned yet.' : clash ? `<span class="warn">${clash} game(s) now have an official who shares a name with a player (red). Press “Randomly assign officials” again.</span>` : flags ? `<span class="warn">${flags} game(s) have no official without a name clash (red). Fill them in by hand or change the umpires.</span>`
     : a < n ? `<span class="warn">${n - a} new game(s) have no officials. Press “Randomly assign officials” again.</span>` : `All ${n} games have officials. No official shares a name with a player in their game.`;
-  $('#status').innerHTML = msg ? `<span class="${msg.bad ? 'warn' : ''}">${esc(msg.text)}</span>` : base;
+  const over = dayOverflow(ROWS, STARTS).map(o => `<span class="warn">Day ${o.day + 1} has ${o.count} games but only numbers ${STARTS[o.day]}–${STARTS[o.day] + o.room - 1}. Its last games share numbers with Day ${o.day + 2}. Change gameNumberStarts in config.js.</span>`).join('<br>');
+  $('#status').innerHTML = (msg ? `<span class="${msg.bad ? 'warn' : ''}">${esc(msg.text)}</span>` : base) + (over ? '<br>' + over : '');
   msg = null;
 }
 const fmtDay = d => d && d.date ? new Date(d.date + 'T00:00').toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
@@ -248,12 +266,11 @@ function render() {
   showStatus();
   if (!ROWS.length && !EV.days.length && !demo) return;
   const title = S.title.trim() || setupTitle() || 'Event title', sub = S.subtitle.trim() || EV.setup.venue || '';
-  const multi = new Set(ROWS.map(r => r.key.split(':')[0])).size > 1;
+  const multi = new Set(ROWS.map(r => r.day)).size > 1;
   let lastDay = null, body = '';
   const CLASH = new Set(clashingKeys(ROWS, S.assigned));
   for (const r of ROWS) {
-    const di = r.key.split(':')[0];
-    if (multi && di !== lastDay) { lastDay = di; const i = +di.slice(1); body += `<tr class="day"><td colspan="10">Day ${i + 1}${fmtDay(EV.days[i]) ? ' · ' + esc(fmtDay(EV.days[i])) : ''}</td></tr>`; }
+    if (multi && r.day !== lastDay) { lastDay = r.day; const i = r.day; body += `<tr class="day"><td colspan="10">Day ${i + 1}${fmtDay(EV.days[i]) ? ' · ' + esc(fmtDay(EV.days[i])) : ''}</td></tr>`; }
     const o = S.assigned[r.key] || {}, w1 = r.a > r.b, w2 = r.b > r.a;
     body += `<tr class="${o.flag || CLASH.has(r.key) ? 'flag' : ''}"><td class="no">${r.num || ''}</td><td class="catc">${esc(catName(S, r.cat))}</td>
       ${team(r.t1, w1)}<td class="sc ${w1 ? 'w' : ''}">${r.a}</td><td class="sc ${w2 ? 'w' : ''}">${r.b}</td>${team(r.t2, w2)}
@@ -294,6 +311,7 @@ function useDemo() {
     return { sch: { games }, st: { games: st }, bd: { playoffs: [] } };
   };
   const days = [day(0, 1), day(1, 15), day(2, 29)];
+  ['2026-12-11', '2026-12-12', '2026-12-13'].forEach((dt, i) => { days[i].date = dt; });
   days[2].st.games['M-043'] = { s: 'done', q: 'qf', a: 9, b: 11 };
   days[2].bd.playoffs.push({ bucketName: 'High Int MX', size: 2, matches: { '0-0': { a: ['Jelson Masongsong', 'Bernie Apacible'], b: ['Carmelo Pena', 'Arnel Vega'], q: 'qf', games: [{ s1: 11, s2: 9 }, { s1: 7, s2: 11 }, { s1: 11, s2: 8 }] } } });
   EV = { setup: { publicTitle: "Vice Governor's Pickleball Cup 2026", venue: 'Oriental Mindoro · Dec 11–13, 2026' }, days: [{ date: '2026-12-11' }, { date: '2026-12-12' }, { date: '2026-12-13' }] };
