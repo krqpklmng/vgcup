@@ -55,11 +55,11 @@ export function buildRows(days) {
   const out = [];
   (days || []).forEach((x, d) => {
     if (!x) return;
-    const st = (x.st && x.st.games) || {}, rows = [];
+    const st = (x.st && x.st.games) || {}, rows = [], dk = x.date || `d${d}`;
     for (const g of (x.sch && x.sch.games) || []) {
       const e = st[g.no];
       if (!e || e.s !== 'done' || !isNum(e.a) || !isNum(e.b)) continue;
-      rows.push({ key: `d${d}:${g.no}`, num: numOf(g.no), cat: g.cat || '', t1: names(g.t1), t2: names(g.t2), a: e.a, b: e.b });
+      rows.push({ key: `${dk}:${g.no}`, num: numOf(g.no), cat: g.cat || '', t1: names(g.t1), t2: names(g.t2), a: e.a, b: e.b });
     }
     // playoff games: the status entry linked by the queue doc id q gives the game number; the rest are numbered after
     let max = Math.max(0, ...Object.keys(st).map(numOf));
@@ -69,12 +69,39 @@ export function buildRows(days) {
         const m = b.matches[k], linked = m.q && Object.keys(st).find(no => st[no] && st[no].q === m.q);
         (m.games || []).filter(g => isNum(g.s1) && isNum(g.s2)).forEach((g, i) => {
           const num = i === 0 && linked ? numOf(linked) : ++max;
-          rows.push({ key: `d${d}:${b.bucket || b.bucketName}:${k}:${i}`, num, cat: b.bucketName || '', t1: names(m.a), t2: names(m.b), a: g.s1, b: g.s2 });
+          rows.push({ key: `${dk}:${b.bucket || b.bucketName}:${k}:${i}`, num, cat: b.bucketName || '', t1: names(m.a), t2: names(m.b), a: g.s1, b: g.s2 });
         });
       }
     }
-    rows.sort((p, q) => p.num - q.num).forEach(r => out.push({ ...r, players: [...r.t1, ...r.t2] }));
+    rows.sort((p, q) => p.num - q.num).forEach(r => out.push({ ...r, day: d, players: [...r.t1, ...r.t2] }));
   });
+  return out;
+}
+
+/* ---- printed game numbers: fixed start per day (config gameNumberStarts), then 1, 2, 3… in ATMOS order ---- */
+const startOf = (starts, day, prevLast) => isNum((starts || [])[day]) ? starts[day] : prevLast + 1;
+export function numberRows(rows, starts) {
+  let day = null, n = 1;
+  return rows.map(r => {
+    if (r.day !== day) { n = startOf(starts, r.day, n - 1); day = r.day; }
+    return { ...r, num: n++ };
+  });
+}
+/* days with more games than their number range (would run into the next day's numbers) */
+export function dayOverflow(rows, starts) {
+  const count = new Map();
+  rows.forEach(r => count.set(r.day, (count.get(r.day) || 0) + 1));
+  return [...count].filter(([d, c]) => isNum((starts || [])[d]) && isNum(starts[d + 1]) && c > starts[d + 1] - starts[d])
+    .map(([day, c]) => ({ day, count: c, room: starts[day + 1] - starts[day] }));
+}
+/* officials saved under the old keys d{i}:… (i = position among the live ATMOS days) move to date keys */
+export function migrateAssigned(assigned, liveDates) {
+  const out = {}, old = [];
+  for (const [k, v] of Object.entries(assigned || {})) {
+    const m = /^d(\d+):(.*)$/.exec(k), date = m && liveDates[+m[1]];
+    if (date) old.push([`${date}:${m[2]}`, v]); else out[k] = v;
+  }
+  for (const [k, v] of old) if (!(k in out)) out[k] = v;
   return out;
 }
 

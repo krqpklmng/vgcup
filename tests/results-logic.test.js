@@ -79,4 +79,22 @@ const N = parseSettings(JSON.stringify({ umpires: [{ name: 5 }, null], committee
 assert.deepEqual(N.umpires, [{ name: '5', pairs: [['', ''], ['', '']] }]);
 assert.deepEqual(N.committee, [{ name: 'A', role: '' }]);
 
+/* ---- 2026-12-13: sequential numbers per day, date keys, officials migration ---- */
+const { numberRows, dayOverflow, migrateAssigned } = L;
+const mk = days => days.map((day, i) => ({ key: 'k' + i, day, num: 900 + i }));
+assert.deepEqual(numberRows(mk([0, 0, 0, 2, 2]), [1, 69, 213]).map(r => r.num), [1, 2, 3, 213, 214]);
+assert.deepEqual(numberRows(mk([0, 0, 0, 2, 2]), [1]).map(r => r.num), [1, 2, 3, 4, 5]);        // no start: continue
+assert.deepEqual(numberRows(mk([1, 1]), []).map(r => r.num), [1, 2]);
+assert.deepEqual(numberRows(mk([0, 1]), [1, 69]).map(r => r.key), ['k0', 'k1']);
+assert.deepEqual(dayOverflow(mk([0, 0, 0, 1]), [1, 3]), [{ day: 0, count: 3, room: 2 }]);
+assert.deepEqual(dayOverflow(mk([0, 0, 1]), [1, 69, 213]), []);
+const x = { umpire: 'U' }, y = { umpire: 'V' }, z = { umpire: 'W' };
+assert.deepEqual(migrateAssigned({ 'd1:G-1': x, 'd5:G-2': y, 'd0:G-3': z }, ['2026-12-11', '2026-12-13']),
+  { '2026-12-13:G-1': x, 'd5:G-2': y, '2026-12-11:G-3': z });
+assert.deepEqual(migrateAssigned({ 'd0:G-1': x, '2026-12-11:G-1': y }, ['2026-12-11']), { '2026-12-11:G-1': y });  // new key wins
+assert.deepEqual(migrateAssigned(undefined, []), {});
+const RD = buildRows([{ date: '2026-12-11', sch: { games: [{ no: 'G-001', t1: ['A'], t2: ['B'] }] }, st: { games: { 'G-001': { s: 'done', a: 11, b: 3 } } } }]);
+assert.equal(RD[0].key, '2026-12-11:G-001');
+assert.equal(RD[0].day, 0);
+
 console.log('results-logic: ok');
