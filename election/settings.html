@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCPC Election 2026 · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--yellow:#fab813;--orange:#ff6600;--navy:#083d5f;--navy2:#04263c;--blue:#3992b9;--red:#bb1421;--green:#1f9d5c;--bg:#f3f6f9;--line:#dde5ec;--mute:#5d7385}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Archivo',system-ui,sans-serif;background:var(--bg);color:var(--navy2);font-size:15px;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:#fff;color:var(--navy);border:1.5px solid var(--line);transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gold{background:var(--yellow);color:var(--navy2);border-color:var(--yellow)}
+.danger{color:var(--red);border-color:#f0c9cd}
+.big{padding:16px 22px;font-size:17px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.top .t{font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:.02em;font-size:16px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.top .t small{display:block;font-weight:600;font-stretch:100%;color:var(--yellow);letter-spacing:.18em;font-size:11px}
+.top button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);padding:8px 13px;font-size:14px}
+.top button.gold{background:var(--yellow);color:var(--navy2);border-color:var(--yellow)}
+.top button.on{background:#fff;color:var(--navy)}
+.showing{font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.25);padding:7px 11px;border-radius:20px}
+.showing b{color:var(--yellow)}
+
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+
+/* sidebar */
+.side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;align-self:start}
+.side h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding:8px 10px}
+.pi{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;border:1.5px solid transparent}
+.pi:hover{background:var(--bg)}
+.pi.active{background:#fff7e0;border-color:var(--yellow)}
+.pi.off{opacity:.45}
+.pi .tx{flex:1;min-width:0}
+.pi b{display:block;font-size:14px;line-height:1.2}
+.pi small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi small.w{color:var(--green);font-weight:700}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:900;border:2px solid var(--line);color:var(--mute)}
+.dot.done{background:var(--green);border-color:var(--green);color:#fff}
+.dot.live{border-color:var(--red);background:var(--red);color:#fff}
+.dot.tie{border-color:var(--orange);background:var(--orange);color:#fff}
+.sw{position:relative;width:38px;height:22px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#cfd9e2;border-radius:20px;transition:.2s;cursor:pointer}
+.sw span::after{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span::after{transform:translateX(16px)}
+.optl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-left:4px}
+
+/* main */
+.main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;min-height:520px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ph small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.ph h2{font-size:30px;font-weight:900;font-stretch:115%;line-height:1.1;display:flex;align-items:center;gap:10px}
+.ph h2 button{padding:4px 10px;font-size:13px}
+.steps{display:flex;gap:6px}
+.st{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-radius:20px;background:var(--bg);color:var(--mute)}
+.st.on{background:var(--navy);color:#fff}
+.st.done{background:#dff3e8;color:var(--green)}
+
+.add{display:flex;gap:10px;margin-bottom:16px}
+.add input{flex:1;font:inherit;font-size:18px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.row .i{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.row .n{flex:1;font-size:18px;font-weight:700}
+.row.accepted{border-color:#9fdcbc;background:#f2fbf6}
+.row.declined .n{text-decoration:line-through;color:var(--mute)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:9px 14px;font-size:14px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg .a.on{background:var(--green);color:#fff}
+.seg .d.on{background:#7b8b98;color:#fff}
+.x{padding:8px 11px;color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
+.foot{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.foot .hint{margin-right:auto;color:var(--mute);font-size:14px}
+
+.vrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.vrow .n{flex:1;font-size:20px;font-weight:800}
+.vrow input{width:90px;font:inherit;font-size:26px;font-weight:800;text-align:center;padding:8px;border:1.5px solid var(--line);border-radius:10px}
+.vrow button{width:48px;height:48px;padding:0;font-size:24px}
+.total{text-align:right;color:var(--mute);margin-top:10px;font-weight:700}
+.banner{padding:14px 16px;border-radius:12px;margin-bottom:16px;font-weight:700}
+.banner.tie{background:#fff0e6;color:#a34200;border:1.5px solid #ffc9a3}
+.banner.rv{background:#fdecee;color:var(--red);border:1.5px solid #f3c1c6}
+.wcard{padding:26px;border-radius:16px;background:linear-gradient(135deg,var(--navy),#0e5d8f);color:#fff;text-align:center}
+.wcard small{color:var(--yellow);letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:12px}
+.wcard div{font-size:34px;font-weight:900;font-stretch:115%;margin-top:6px}
+.hist{margin-top:16px;font-size:14px;color:var(--mute)}
+.hist b{color:var(--navy2)}
+.sidefoot{border-top:1px solid var(--line);margin-top:8px;padding:12px 10px 6px;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;width:min(360px,100%);display:flex;flex-direction:column;gap:10px}
+#login input{font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px}
+#login label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+#login .err{color:var(--red);font-size:14px;min-height:1em}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="t"><span>🗳️</span><div>CCPC Election of Officers 2026<small>Settings · Admin</small></div></div>
+  <span class="showing" id="showing"></span>
+  <button id="openTv">Open TV display ↗</button>
+  <button data-act="welcome">Welcome screen</button>
+  <button id="sndBtn" data-act="sound"></button>
+  <button id="cntBtn" data-act="counts"></button>
+  <button data-act="replay" title="Play the last TV animation again">↻ Replay</button>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <h3>Positions</h3>
+    <div id="plist"></div>
+    <div class="sidefoot">
+      <button class="gold big" data-act="final">🏆 Show New Set of Officers</button>
+      <button class="danger" data-act="reset">Reset everything</button>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="login" hidden><form id="loginf">
+  <h2 style="font-size:20px">Sign in to run the election</h2>
+  <label>Username<input id="lu" autocomplete="username" required></label>
+  <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+  <div class="err" id="lerr"></div>
+  <button class="primary big">Sign in</button>
+  <button type="button" id="lg">Sign in with Google</button>
+</form></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import CFG from '../config.js';
+const app=initializeApp(CFG.firebase.atmos1),auth=getAuth(app),REF=doc(getFirestore(app),'pklmng-ccpc-election','2026');
+const KEY='ccpc-election-2026';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+function P(id,name,optional=false){return{id,name,optional,enabled:true,phase:'nominations',round:1,nominees:[],ballot:[],tied:[],winner:null,unopposed:false,history:[]}}
+function fresh(){return{v:1,screen:'welcome',current:0,showCounts:false,sound:true,event:{id:'0',type:'init'},positions:[
+  P('pres','President'),P('vp','Vice President'),P('vpm','VP for Membership'),P('vpp','VP for Programs and Events'),
+  P('vpf','VP for Finance and Admin'),P('vph','VP for Facilities and Hospitality'),P('sec','Secretary',true),P('tre','Treasurer',true)]}}
+let S=null;
+// stored as one JSON string: no Firestore type quirks (undefined fields, nested arrays)
+function save(){setDoc(REF,{json:JSON.stringify(S),updatedAtMs:Date.now()}).catch(e=>{console.warn(e);toast(e.code==='permission-denied'?'This account cannot save the election':'Not saved. Check the Wi-Fi.')})}
+function emit(type,extra={}){S.event={id:Date.now()+'-'+uid(),type,...extra};save();draw()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+const cur=()=>S.positions[S.current];
+const nameOf=(p,id)=>(p.nominees.find(n=>n.id===id)||{}).name||'—';
+
+/* ---------- draw ---------- */
+function draw(){
+  const p=cur();
+  $('#showing').innerHTML='TV: <b>'+(S.screen==='welcome'?'Welcome':S.screen==='final'?'New Set of Officers':esc(p.name)+' · '+({nominations:'Nominations',voting:'Voting',tie:'Tie',revealed:'Result'})[p.phase])+'</b>';
+  $('#sndBtn').textContent=S.sound?'🔊 Sound on':'🔇 Sound off';$('#sndBtn').classList.toggle('on',S.sound);
+  $('#cntBtn').textContent=S.showCounts?'Vote counts: shown':'Vote counts: hidden';$('#cntBtn').classList.toggle('on',S.showCounts);
+  $('#plist').innerHTML=S.positions.map((q,i)=>{
+    const st=q.winner?'done':q.phase==='voting'?'live':q.phase==='tie'?'tie':'';
+    const sub=q.winner?'✓ '+esc(nameOf(q,q.winner)):q.phase==='voting'?'Voting now':q.phase==='tie'?'Tie, needs revote':q.nominees.length?q.nominees.length+' nominee(s)':'Not started';
+    return `<div class="pi ${i===S.current&&S.screen==='position'?'active':''} ${q.enabled?'':'off'}" data-act="select" data-i="${i}">
+      <span class="dot ${st}">${q.winner?'✓':i+1}</span>
+      <div class="tx"><b>${esc(q.name)}${q.optional?'<span class="optl">optional</span>':''}</b><small class="${q.winner?'w':''}">${sub}</small></div>
+      ${q.optional?`<label class="sw" title="Include this position"><input type="checkbox" data-act="toggle" data-i="${i}" ${q.enabled?'checked':''}><span></span></label>`:''}
+    </div>`}).join('');
+  drawMain();
+}
+
+function drawMain(){
+  const p=cur(),m=$('#main');
+  if(S.screen!=='position'){
+    m.innerHTML=`<div class="empty" style="padding:60px">
+      <h2 style="font-size:24px;color:var(--navy2);margin-bottom:8px">${S.screen==='final'?'TV is showing the New Set of Officers 🎉':'TV is showing the Welcome screen'}</h2>
+      Pick a position on the left to open its nominations on the TV.</div>`;return}
+  const order=['nominations','voting','revealed'],idx=p.phase==='tie'?1:order.indexOf(p.phase);
+  const step=(i,l)=>`<span class="st ${i===idx?'on':i<idx?'done':''}">${i+1} ${l}</span>`;
+  let h=`<div class="ph"><div><small>Position ${S.current+1} of ${S.positions.length}${p.optional?' · optional':''}</small>
+    <h2>${esc(p.name)} <button data-act="rename" title="Rename position">✎ Rename</button></h2></div>
+    <div class="steps">${step(0,'Nominations')}${step(1,'Voting')}${step(2,'Result')}</div></div>`;
+
+  if(!p.enabled)h+=`<div class="banner tie">This optional position is switched off. Turn it on in the list to include it.</div>`;
+
+  if(p.phase==='nominations'){
+    const acc=p.nominees.filter(n=>n.status==='accepted').length,pend=p.nominees.filter(n=>n.status==='pending').length;
+    h+=`<form class="add" id="addf"><input id="nn" placeholder="Type the nominee's name, then press Enter" autocomplete="off"><button class="primary big">Add nominee</button></form>
+    <div class="rows">${p.nominees.length?p.nominees.map((n,i)=>`<div class="row ${n.status}">
+      <span class="i">${i+1}</span><span class="n">${esc(n.name)}</span>
+      <div class="seg"><button class="a ${n.status==='accepted'?'on':''}" data-act="accept" data-id="${n.id}">✓ Accepts</button><button class="d ${n.status==='declined'?'on':''}" data-act="decline" data-id="${n.id}">Declines</button></div>
+      <button class="x" data-act="remove" data-id="${n.id}" title="Remove ${esc(n.name)}">✕</button></div>`).join(''):'<div class="empty">No nominees yet. Type a name above as each one is nominated from the floor.</div>'}</div>
+    <div class="foot"><span class="hint">${acc} accepted${pend?` · ${pend} still to answer`:''}</span>
+      ${acc===1?`<button class="gold big" data-act="unopposed">Declare elected (unopposed)</button>`:''}
+      <button class="primary big" data-act="startVote" ${acc<2?'disabled':''}>Start voting →</button></div>`;
+  }
+  else if(p.phase==='voting'){
+    const c=p.nominees.filter(n=>p.ballot.includes(n.id)),tot=c.reduce((a,n)=>a+(+n.votes||0),0);
+    h+=(p.round>1?`<div class="banner rv">Revote · Round ${p.round}</div>`:'')+
+    `<p style="color:var(--mute);margin-bottom:14px">Count the ballots, then type each total. The TV shows “Voting in progress” until you press Reveal.</p>
+    <div class="rows">${c.map(n=>`<div class="vrow"><span class="n">${esc(n.name)}</span>
+      <button data-act="dec" data-id="${n.id}" aria-label="Minus one">−</button>
+      <input type="number" min="0" inputmode="numeric" value="${+n.votes||0}" data-id="${n.id}" class="vin" aria-label="Votes for ${esc(n.name)}">
+      <button data-act="inc" data-id="${n.id}" aria-label="Plus one">+</button></div>`).join('')}</div>
+    <div class="total" id="total">Total ballots: ${tot}</div>
+    <div class="foot"><button data-act="backNoms">← Back to nominations</button><button class="gold big" data-act="reveal">🥁 Reveal result on TV</button></div>`;
+  }
+  else if(p.phase==='tie'){
+    const t=p.nominees.filter(n=>p.tied.includes(n.id));
+    h+=`<div class="banner tie">Tie in round ${p.round} between ${t.map(n=>`<b>${esc(n.name)}</b>`).join(' and ')} with ${t[0]?.votes||0} votes each.</div>
+    ${hist(p)}
+    <div class="foot"><button data-act="backVote">← Edit the counts</button><button class="primary big" data-act="revote">Start revote →</button></div>`;
+  }
+  else if(p.phase==='revealed'){
+    const nx=nextIdx();
+    h+=`<div class="wcard"><small>${p.unopposed?'Elected unopposed':'Elected'}</small><div>${esc(nameOf(p,p.winner))}</div></div>${hist(p)}
+    <div class="foot"><button class="danger" data-act="reopen">Reopen this position</button>
+    ${nx>=0?`<button class="primary big" data-act="next">Next: ${esc(S.positions[nx].name)} →</button>`:`<button class="gold big" data-act="final">🏆 Show New Set of Officers</button>`}</div>`;
+  }
+  m.innerHTML=h;
+  const f=$('#addf');if(f){f.onsubmit=e=>{e.preventDefault();const v=$('#nn').value.trim();if(!v)return;
+    if(p.nominees.some(n=>n.name.toLowerCase()===v.toLowerCase())){toast(v+' is already nominated');return}
+    const n={id:uid(),name:v,status:'pending',votes:0};p.nominees.push(n);emit('nominee',{nid:n.id});$('#nn').focus()};$('#nn').focus()}
+  m.querySelectorAll('.vin').forEach(i=>{i.oninput=()=>{const n=p.nominees.find(x=>x.id===i.dataset.id);n.votes=Math.max(0,parseInt(i.value)||0);save();
+    $('#total').textContent='Total ballots: '+p.nominees.filter(x=>p.ballot.includes(x.id)).reduce((a,x)=>a+(+x.votes||0),0)}});
+}
+function hist(p){if(!p.history.length)return'';return `<div class="hist">${p.history.map(r=>`Round ${r.round}: `+r.votes.map(v=>`<b>${esc(v.name)}</b> ${v.votes}`).join(' · ')).join('<br>')}</div>`}
+function nextIdx(){for(let i=S.current+1;i<S.positions.length;i++)if(S.positions[i].enabled&&!S.positions[i].winner)return i;
+  for(let i=0;i<S.positions.length;i++)if(S.positions[i].enabled&&!S.positions[i].winner)return i;return -1}
+
+/* ---------- actions ---------- */
+const A={
+  select(i){S.current=+i;S.screen='position';emit('position')},
+  welcome(){S.screen='welcome';emit('welcome')},
+  final(){const open=S.positions.filter(q=>q.enabled&&!q.winner);
+    if(open.length&&!confirm(`${open.length} position(s) have no winner yet:\n${open.map(q=>'• '+q.name).join('\n')}\n\nShow the New Set of Officers anyway?`))return;
+    S.screen='final';emit('final')},
+  sound(){S.sound=!S.sound;save();draw()},
+  counts(){S.showCounts=!S.showCounts;save();draw();toast(S.showCounts?'TV will show vote counts':'TV will show the winner only')},
+  replay(){emit(S.event.type,{nid:S.event.nid})},
+  reset(){if(!confirm('Erase all nominees, votes and winners and start over?'))return;S=fresh();emit('welcome')},
+  rename(){const p=cur(),v=prompt('Position name',p.name);if(v&&v.trim()){p.name=v.trim();emit('position')}},
+  accept(id){const n=cur().nominees.find(x=>x.id===id);n.status='accepted';emit('accept',{nid:id})},
+  decline(id){const n=cur().nominees.find(x=>x.id===id);n.status='declined';emit('decline',{nid:id})},
+  remove(id){const p=cur(),n=p.nominees.find(x=>x.id===id);if(!confirm('Remove '+n.name+'?'))return;p.nominees=p.nominees.filter(x=>x.id!==id);emit('removed')},
+  startVote(){const p=cur();p.ballot=p.nominees.filter(n=>n.status==='accepted').map(n=>n.id);p.nominees.forEach(n=>n.votes=0);p.round=1;p.history=[];p.phase='voting';emit('voting')},
+  unopposed(){const p=cur(),n=p.nominees.find(x=>x.status==='accepted');p.ballot=[n.id];p.winner=n.id;p.unopposed=true;p.phase='revealed';emit('reveal')},
+  inc(id){const n=cur().nominees.find(x=>x.id===id);n.votes=(+n.votes||0)+1;save();drawMain()},
+  dec(id){const n=cur().nominees.find(x=>x.id===id);n.votes=Math.max(0,(+n.votes||0)-1);save();drawMain()},
+  backNoms(){if(!confirm('Go back to nominations? Votes typed so far will be cleared.'))return;const p=cur();p.phase='nominations';p.round=1;p.history=[];p.nominees.forEach(n=>n.votes=0);emit('position')},
+  reveal(){const p=cur(),c=p.nominees.filter(n=>p.ballot.includes(n.id)),tot=c.reduce((a,n)=>a+(+n.votes||0),0);
+    if(!tot&&!confirm('No votes entered yet. Reveal anyway?'))return;
+    const max=Math.max(...c.map(n=>+n.votes||0)),top=c.filter(n=>(+n.votes||0)===max);
+    p.history.push({round:p.round,votes:c.map(n=>({id:n.id,name:n.name,votes:+n.votes||0}))});
+    if(top.length>1){p.phase='tie';p.tied=top.map(n=>n.id);emit('tie')}
+    else{p.phase='revealed';p.winner=top[0].id;p.unopposed=false;emit('reveal')}},
+  backVote(){const p=cur();p.history.pop();p.phase='voting';emit('voting')},
+  revote(){const p=cur();p.round++;p.ballot=p.tied.slice();p.nominees.forEach(n=>{if(p.ballot.includes(n.id))n.votes=0});p.phase='voting';emit('voting')},
+  reopen(){const p=cur();if(!confirm('Reopen '+p.name+'? The winner and all votes for it will be cleared.'))return;
+    Object.assign(p,{phase:'nominations',round:1,ballot:[],tied:[],winner:null,unopposed:false,history:[]});p.nominees.forEach(n=>n.votes=0);emit('position')},
+  next(){const i=nextIdx();if(i>=0)A.select(i)}
+};
+document.addEventListener('click',e=>{if(e.target.matches('input')||e.target.closest('.sw'))return;const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;if(A[a]){e.preventDefault();A[a](b.dataset.id??b.dataset.i)}});
+document.addEventListener('change',e=>{if(e.target.dataset.act==='toggle'){const q=S.positions[+e.target.dataset.i];q.enabled=e.target.checked;save();draw();toast(q.name+(q.enabled?' included':' switched off'))}});
+$('#openTv').onclick=()=>window.open('tv.html','ccpc-tv');
+
+/* ---------- sign in + live sync ---------- */
+let unsub=null;
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  $('#login').hidden=!!u;if(!u)return;
+  unsub=onSnapshot(REF,snap=>{
+    if(snap.metadata.hasPendingWrites)return; // our own save echoing back
+    if(!snap.exists()){S=fresh();save();draw();return}
+    const raw=snap.data().json;if(S&&raw===JSON.stringify(S))return;
+    S=JSON.parse(raw);draw(); // first load, or another admin device changed it
+  },e=>{console.warn(e);signOut(auth);$('#lerr').textContent=e.code==='permission-denied'?'This account cannot run the election.':'Could not load. Sign in again.'});
+});
+$('#loginf').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase();$('#lerr').textContent='';
+  try{await signInWithEmailAndPassword(auth,u.includes('@')?u:u+'@picklemanage.app',$('#lp').value);$('#lp').value=''}
+  catch(err){$('#lerr').textContent=err.code==='auth/network-request-failed'?'No connection.':'Wrong username or password.'}};
+$('#lg').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(err=>{$('#lerr').textContent=err.message});
+</script>
+</body>
+</html>
