@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCPC Christmas Party 2026 — B: Pickleball Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071428;--navy2:#0f2a4a;--lime:#d4f53c;--red:#e63946;--gold:#ffd166;--snow:#f1f6ff;--T:20s}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(ellipse 40% 50% at 32% 45%,rgba(212,245,60,.16),transparent 70%),
+             radial-gradient(ellipse 120% 100% at 50% 30%,var(--navy2),var(--navy) 70%);
+  font-family:'Montserrat',system-ui,sans-serif;color:var(--snow)}
+.bokeh{position:absolute;border-radius:50%;filter:blur(6px);opacity:.25;animation:float linear infinite;z-index:1}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-1300px)}}
+svg.court{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:2}
+svg.tree{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:5;overflow:visible}
+.text{position:absolute;left:1060px;top:230px;width:780px;z-index:6}
+.club{font-weight:800;font-size:26px;letter-spacing:.42em;color:var(--lime)}
+.ccpc{font-weight:900;font-size:230px;line-height:.95;margin-top:10px;letter-spacing:-.02em}
+.ccpc span{display:inline-block;background:linear-gradient(180deg,#fff,#cfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25))}
+.xmas{font-weight:900;font-size:80px;line-height:1;margin-top:6px}
+.xmas b{color:var(--red)}
+.chips{display:flex;gap:18px;margin-top:40px}
+.chip{font-weight:800;font-size:30px;letter-spacing:.12em;padding:14px 28px;border-radius:999px;border:3px solid var(--lime);color:var(--lime)}
+.chip.fill{background:var(--lime);color:var(--navy)}
+.tag{font-family:'Pacifico',cursive;font-size:62px;margin-top:44px;color:var(--gold);white-space:nowrap}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:8}
+.veil{position:absolute;inset:0;background:#030912;z-index:20;opacity:0;pointer-events:none}
+.ball,.star,.trunk,.spark{transform-box:fill-box;transform-origin:center}
+
+/* ---------- TIMELINE ---------- */
+.play .cline{animation:draw 1.6s calc(.3s + var(--i)*.15s) ease-out both}
+@keyframes draw{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+.play .trunk{animation:up .8s 1.2s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes up{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.play .ball{animation:fall .9s calc(1.8s + var(--i)*.22s) cubic-bezier(.3,1.35,.55,1) both}
+@keyframes fall{0%{transform:translateY(-1000px);opacity:1}100%{transform:none;opacity:1}}
+.play .star{animation:starIn 1.2s 5.4s cubic-bezier(.3,1.6,.5,1) both, starGlow 1.8s 6.6s ease-in-out infinite}
+@keyframes starIn{from{transform:scale(0) rotate(-200deg)}to{transform:none}}
+@keyframes starGlow{0%,100%{filter:drop-shadow(0 0 10px #ffd166)}50%{filter:drop-shadow(0 0 40px #ffd166) brightness(1.2)}}
+.play .spark{animation:spark 1.6s calc(6s + var(--i)*.12s) ease-out both, twk 2s calc(7.6s + var(--i)*.2s) ease-in-out infinite}
+@keyframes spark{0%{transform:scale(0);opacity:0}40%{transform:scale(1.4);opacity:1}100%{transform:scale(1);opacity:.9}}
+@keyframes twk{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.2;transform:scale(.5)}}
+.play .ballGlow{animation:pulse 1.4s calc(7s + var(--i)*.1s) ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:none}50%{filter:brightness(1.35)}}
+.play .club{animation:fadeR .8s 6.4s both}
+@keyframes fadeR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.play .ccpc span{animation:bounce .8s calc(6.9s + var(--i)*.15s) cubic-bezier(.3,1.8,.5,1) both}
+@keyframes bounce{from{opacity:0;transform:translateY(-400px)}to{opacity:1;transform:none}}
+.play .xmas{animation:fadeR .9s 8s both}
+.play .chip{animation:pop .6s calc(8.8s + var(--i)*.25s) cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.play .tag{animation:type 2s 9.8s steps(21) both}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.play .veil{animation:veilOut .8s both, veilIn 1.2s calc(var(--T) - 1.2s) forwards}
+@keyframes veilOut{from{opacity:1}to{opacity:0}}@keyframes veilIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg class="court" viewBox="0 0 1920 1080" id="court"></svg>
+  <svg class="tree" viewBox="0 0 1920 1080" id="tree">
+    <defs>
+      <g id="holes" fill="#000" opacity=".22">
+        <circle cx="0" cy="0" r="7"/><circle cx="-20" cy="-14" r="6"/><circle cx="20" cy="-14" r="6"/>
+        <circle cx="-22" cy="12" r="6"/><circle cx="22" cy="12" r="6"/><circle cx="0" cy="-30" r="5"/><circle cx="0" cy="28" r="5"/>
+      </g>
+      <radialGradient id="shade" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+    </defs>
+  </svg>
+  <div class="text">
+    <div class="club">CALAPAN CITY PICKLEBALL CLUB</div>
+    <div class="ccpc"><span style="--i:0">C</span><span style="--i:1">C</span><span style="--i:2">P</span><span style="--i:3">C</span></div>
+    <div class="xmas">Christmas <b>Party</b> 2026</div>
+    <div class="chips"><div class="chip fill" style="--i:0">DEC 13, 2026</div><div class="chip" style="--i:1">PKL BOX</div></div>
+    <div class="tag">Have a Merry Dinkmas!</div>
+  </div>
+  <canvas id="snow" width="1920" height="1080"></canvas>
+  <div class="veil"></div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+/* Bokeh */
+const bc=['#d4f53c','#e63946','#ffd166','#7fb2ff'];
+for(let i=0;i<26;i++){const d=document.createElement('div'),s=20+Math.random()*70;d.className='bokeh';
+  Object.assign(d.style,{width:s+'px',height:s+'px',left:Math.random()*1920+'px',top:(1080+Math.random()*200)+'px',
+  background:bc[i%4],animationDuration:(18+Math.random()*20)+'s',animationDelay:(-Math.random()*38)+'s'});stage.prepend(d)}
+
+/* Court in perspective (floor) */
+const court=document.getElementById('court');
+const P=(x,y)=>{const t=(y-0)/1;return [x,y]};
+const lines=[
+ 'M120 1080 L420 830 L1500 830 L1800 1080',      // outer
+ 'M960 830 L960 1080',                           // center line
+ 'M300 930 L1620 930',                            // kitchen line far
+ 'M190 1020 L1730 1020'                           // kitchen line near
+];
+lines.forEach((d,i)=>court.appendChild(el('path',{d,class:'cline',fill:'none',stroke:'rgba(212,245,60,.45)','stroke-width':5,
+  'stroke-dasharray':2400,style:`--i:${i}`})));
+court.appendChild(el('path',{d:'M420 830 L1500 830 L1800 1080 L120 1080Z',fill:'rgba(30,90,140,.18)'}));
+
+/* Pickleball tree */
+const tree=document.getElementById('tree');
+const cx=560,TOP=250,dy=110,dx=124,R=54;
+const trunk=el('g',{class:'trunk'});
+trunk.appendChild(el('rect',{x:cx-30,y:TOP+5*dy-10,width:60,height:150,rx:12,fill:'#2b2b2b'}));
+for(let k=0;k<5;k++)trunk.appendChild(el('rect',{x:cx-30,y:TOP+5*dy+k*28,width:60,height:8,fill:'#ffd166',opacity:.85}));
+trunk.appendChild(el('rect',{x:cx-38,y:TOP+5*dy+130,width:76,height:24,rx:8,fill:'#e63946'}));
+tree.appendChild(trunk);
+const cols=['#d4f53c','#e63946','#f6f6f6','#ffd166','#d4f53c','#4fa3ff'];
+let balls=[];
+for(let r=0;r<5;r++)for(let c=0;c<=r;c++){balls.push({x:cx+(c-r/2)*dx,y:TOP+r*dy+40,r})}
+balls.sort((a,b)=>b.y-a.y||a.x-b.x);   // bottom row lands first
+balls.forEach((b,i)=>{const g=el('g',{class:'ball',style:`--i:${i}`});
+  const inner=el('g',{class:'ballGlow',style:`--i:${i}`});
+  const col=cols[(i*7)%cols.length];
+  inner.appendChild(el('circle',{cx:b.x,cy:b.y,r:R,fill:col}));
+  const h=el('use',{href:'#holes',transform:`translate(${b.x} ${b.y}) rotate(${i*37})`});inner.appendChild(h);
+  inner.appendChild(el('circle',{cx:b.x,cy:b.y,r:R,fill:'url(#shade)'}));
+  g.appendChild(inner);tree.appendChild(g)});
+/* Star */
+const sp=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?32:76;sp.push((cx+Math.cos(a)*rr).toFixed(1)+','+(TOP-60+Math.sin(a)*rr).toFixed(1))}
+tree.appendChild(el('polygon',{points:sp.join(' '),class:'star',fill:'#ffd166',stroke:'#fff3c4','stroke-width':4}));
+/* Sparkles */
+[[420,160],[700,170],[340,420],[790,380],[300,700],[830,640],[480,90],[650,80]].forEach(([x,y],i)=>{
+  tree.appendChild(el('path',{class:'spark',style:`--i:${i}`,fill:'#fff',
+   d:`M${x} ${y-22} Q${x+3} ${y-3} ${x+22} ${y} Q${x+3} ${y+3} ${x} ${y+22} Q${x-3} ${y+3} ${x-22} ${y} Q${x-3} ${y-3} ${x} ${y-22}Z`}))});
+
+/* Light snow */
+const cv=document.getElementById('snow'),c2=cv.getContext('2d');
+const fl=Array.from({length:120},()=>({x:Math.random()*1920,y:Math.random()*1080,r:1+Math.random()*3,s:.5+Math.random(),d:Math.random()*6}));
+(function tick(){c2.clearRect(0,0,1920,1080);for(const f of fl){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>1090){f.y=-10;f.x=Math.random()*1920}
+  c2.beginPath();c2.arc(f.x,f.y,f.r,0,6.28);c2.fillStyle=`rgba(255,255,255,${.3+f.r/6})`;c2.fill()}requestAnimationFrame(tick)})();
+
+const T=parseFloat(getComputedStyle(stage).getPropertyValue('--T'))*1000;
+function play(){stage.classList.remove('play');void stage.offsetWidth;stage.classList.add('play')}
+play();setInterval(play,T);
+</script>
+</body>
+</html>
