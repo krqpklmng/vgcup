@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>VG Cup 2.0 feedback</title>
+<meta name="theme-color" content="#0F2219">
+<!-- Organizer only: not linked from anywhere. Reads pklmng-vgcup-feedback on atmos1 (public read, see pm-products rules). ?demo shows sample data. -->
+<link rel="icon" type="image/svg+xml" href="../atmos-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F3EC; --paper:#fff; --ink:#0F2219; --muted:#5F6F66; --line:#E2E3D8; --line-2:#D0D4C6;
+  --green:#0A4630; --green-2:#127A4E; --green-3:#1E9A63; --tint:#E4EFE6; --ball:#D7F04A; --red:#A0463A;
+  --display:"Big Shoulders Display",Impact,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green-3);outline-offset:2px;border-radius:10px}
+.top{background:var(--ink);color:#fff;padding:18px 18px 20px}
+.top>div{max-width:1240px;margin:0 auto;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;background:#3a1f1a;color:#ffb4a6;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+h1{margin:10px 0 0;font:900 40px/.9 var(--display);text-transform:uppercase}
+.reload{background:none;border:1.5px solid #ffffff55;border-radius:999px;padding:6px 14px;color:#fff;font-weight:600;font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:10px}
+.summary{display:flex;gap:16px;align-items:center}
+.avg b{display:block;font:900 64px/.85 var(--display);color:var(--green)}
+.avg span{font-size:13px;color:var(--muted);font-weight:600}
+.bars{flex:1;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:14px 1fr 28px;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--tint);overflow:hidden}
+.bar i i{height:100%;background:var(--green-3)}
+.filter{display:flex;gap:6px;overflow:auto;padding-bottom:4px;margin-bottom:6px}
+.filter button{border:1.5px solid var(--line-2);border-radius:999px;padding:6px 12px;background:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--ball);border-color:var(--ink)}
+.entry{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.entry .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.who{font-weight:700}
+.who small{font-weight:600;color:var(--muted);margin-left:6px}
+.when{font-size:12px;color:var(--muted);white-space:nowrap}
+.balls{display:flex;gap:2px;margin:6px 0 8px}
+.balls svg{width:16px;height:16px}
+.balls svg.off{filter:grayscale(1);opacity:.25}
+dl{margin:0}
+dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green-2);margin-top:8px}
+dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty.err{color:var(--red);font-weight:600}
+@media (min-width:900px){
+  .top{padding:26px 34px}
+  h1{font-size:54px}
+  .wrap{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px;align-items:start}
+  aside{position:sticky;top:14px}
+  .summary{flex-direction:column;align-items:stretch}
+  .filter{flex-direction:column;overflow:visible}
+  .filter button{text-align:left;border-radius:10px}
+  #list{columns:2;column-gap:14px}
+  .entry{break-inside:avoid;margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#D7F04A"/><g fill="#9DB520"><circle cx="20" cy="9" r="2.6"/><circle cx="11" cy="15" r="2.6"/><circle cx="29" cy="15" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="12" cy="26" r="2.6"/><circle cx="28" cy="26" r="2.6"/><circle cx="20" cy="31" r="2.6"/></g></symbol>
+</svg>
+<header class="top"><div>
+  <div><span class="tag">Private · do not share</span><h1>VG Cup 2.0 Feedback</h1></div>
+  <button class="reload" id="reload">Reload</button>
+</div></header>
+<div class="wrap">
+  <aside>
+    <div class="card summary" id="summary"></div>
+    <div class="filter" id="filter"></div>
+  </aside>
+  <main id="list"><p class="empty">Loading…</p></main>
+</div>
+
+<script type="module">
+import CFG from '../config.js';
+import { listDocsRest } from '../firestore-rest.js';
+import { summarize, ROLES } from '../feedback-logic.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const balls = n => [1, 2, 3, 4, 5].map(i => `<svg class="${i > n ? 'off' : ''}"><use href="#pball"/></svg>`).join('');
+const when = iso => iso ? new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const FILTERS = [
+  ['All', () => true],
+  ['With suggestions', e => e.suggestion],
+  ...ROLES.map(r => [r + 's', e => e.role === r]),
+  ['1–3 ★', e => e.rating <= 3],
+];
+let all = [], pick = 0;
+
+async function load() {
+  $('list').innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    // shortcut: one page of up to 300 entries (listDocsRest), add paging if VG Cup ever gets more
+    const docs = DEMO ? sample() : await listDocsRest(CFG.firebase.atmos1, 'pklmng-vgcup-feedback');
+    all = Object.values(docs).filter(e => e.rating >= 1 && e.rating <= 5).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    render();
+  } catch (er) {
+    console.warn(er);
+    $('list').innerHTML = `<p class="empty err">Could not load the feedback (${esc(er.message)}). Check your internet and press Reload.</p>`;
+  }
+}
+
+function render() {
+  const s = summarize(all);
+  $('summary').innerHTML = `<div class="avg"><b>${s.count ? s.avg.toFixed(1) : '–'}</b><span>avg · ${s.count} ${s.count === 1 ? 'reply' : 'replies'}</span></div>
+    <div class="bars">${[5, 4, 3, 2, 1].map(r => `<div class="bar">${r}<i><i style="width:${s.count ? s.by[r - 1] / s.count * 100 : 0}%"></i></i>${s.by[r - 1]}</div>`).join('')}</div>`;
+  $('filter').innerHTML = FILTERS.map(([label, f], i) => `<button aria-pressed="${i === pick}" data-i="${i}">${label} ${all.filter(f).length}</button>`).join('');
+  const shown = all.filter(FILTERS[pick][1]);
+  $('list').innerHTML = shown.length ? shown.map(e => `<article class="entry">
+    <div class="hd"><span class="who">${esc(e.name) || 'Anonymous'}${e.role ? `<small>${esc(e.role)}</small>` : ''}</span><span class="when">${when(e.at)}</span></div>
+    <div class="balls" aria-label="${e.rating} of 5">${balls(e.rating)}</div>
+    <dl>${e.liked ? `<dt>Liked</dt><dd>${esc(e.liked)}</dd>` : ''}${e.suggestion ? `<dt>Suggestion for 3.0</dt><dd>${esc(e.suggestion)}</dd>` : ''}</dl>
+  </article>`).join('') : `<p class="empty">${all.length ? 'Nothing in this filter.' : 'No feedback yet.'}</p>`;
+}
+
+$('filter').onclick = e => { const b = e.target.closest('button'); if (b) { pick = +b.dataset.i; render(); } };
+$('reload').onclick = load;
+load();
+
+function sample() {
+  return {
+    a: { rating: 5, name: 'Mark D.', role: 'Player', liked: 'Live scores sa phone, alam ko agad kung anong court ako.', suggestion: 'More shade sa waiting area, and water station per court.', at: '2026-12-14T01:12:00Z' },
+    b: { rating: 4, name: '', role: 'Spectator', liked: 'The finals on Sunday, ang ganda ng TV bracket.', suggestion: '', at: '2026-12-14T00:40:00Z' },
+    c: { rating: 3, name: '', role: '', liked: '', suggestion: 'Mas maaga sana ang start ng Day 2, natagalan ang games.', at: '2026-12-13T14:05:00Z' },
+    d: { rating: 5, name: 'Coach Rey', role: 'Official', liked: 'Smooth ang check-in. <b>not bold</b>', suggestion: 'Dagdag na referee briefing bago mag-Day 1.', at: '2026-12-13T13:30:00Z' },
+  };
+}
+</script>
+</body>
+</html>

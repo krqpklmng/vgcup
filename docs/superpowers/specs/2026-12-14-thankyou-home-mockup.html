@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · VG Cup thank-you home + /v2fb</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F3EC; --paper:#fff; --ink:#0F2219; --ink-2:#33463C; --muted:#5F6F66; --line:#E2E3D8; --line-2:#D0D4C6;
+  --green:#0A4630; --green-2:#127A4E; --green-3:#1E9A63; --tint:#E4EFE6;
+  --ball:#D7F04A; --ball-ink:#273000;
+  --display:"Big Shoulders Display",Impact,sans-serif; --body:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCDCD2;color:var(--ink);font:400 15px/1.45 var(--body)}
+button,input,textarea{font:inherit;color:inherit}
+.board{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding:32px 16px 60px}
+.label{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
+.phone{width:390px;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 10px #111}
+
+/* hero */
+.hero{margin:10px;border-radius:24px;background:var(--green);color:#fff;padding:22px 22px 26px;position:relative;overflow:hidden}
+.hero svg.court{position:absolute;right:-60px;bottom:-30px;width:280px;opacity:.18}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.brand svg{width:30px;height:30px}
+.kicker{margin:34px 0 4px;font:700 13px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ball)}
+.hero h1{margin:0;font:900 92px/.82 var(--display);text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--ball)}
+.hero p{margin:14px 0 0;font-size:16px;opacity:.92;max-width:30ch}
+.hero p b{color:var(--ball)}
+
+section{margin:14px 10px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px}
+h2{margin:0 0 4px;font:800 30px/1 var(--display);text-transform:uppercase}
+.sub{margin:0 0 14px;color:var(--muted)}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stats div{flex:1;background:var(--tint);border-radius:12px;padding:10px;text-align:center;color:var(--green)}
+.stats b{display:block;font:800 26px/1 var(--display)}
+.stats span{font-size:12px;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.ball{background:var(--ball);color:var(--ball-ink)}
+.btn.green{background:var(--green);color:#fff}
+
+/* form */
+.q{display:block;font-weight:700;margin:16px 0 8px}
+.q small{font-weight:500;color:var(--muted)}
+.rate{display:flex;gap:6px}
+.rate button{flex:1;aspect-ratio:1;border:2px solid var(--line-2);border-radius:14px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.rate button svg{width:30px;height:30px;filter:grayscale(1);opacity:.35}
+.rate button.on{border-color:var(--green-3);background:var(--tint)}
+.rate button.on svg{filter:none;opacity:1}
+.rate-word{margin-top:6px;font-size:13px;font-weight:600;color:var(--green-2)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line-2);border-radius:12px;padding:11px 12px;background:#fff;resize:vertical}
+textarea{min-height:72px}
+.roles{display:flex;flex-wrap:wrap;gap:6px}
+.roles button{border:1.5px solid var(--line-2);border-radius:999px;padding:7px 13px;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.roles button.on{background:var(--ink);color:var(--ball);border-color:var(--ink)}
+.form-foot{margin-top:18px}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0}
+.sent{display:none;text-align:center;padding:16px 0 4px}
+.sent svg{width:56px;height:56px}
+.sent h3{margin:10px 0 4px;font:800 28px/1 var(--display);text-transform:uppercase}
+.sent p{margin:0 0 14px;color:var(--muted)}
+.sent .again{background:none;border:0;color:var(--green-2);font-weight:700;text-decoration:underline;cursor:pointer}
+.done .fields{display:none}.done .sent{display:block}
+
+/* teaser */
+.teaser{margin:14px 10px 10px;border-radius:22px;background:var(--ink);color:#fff;padding:26px 22px 28px;position:relative;overflow:hidden}
+.teaser .k{font:700 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ball)}
+.teaser .big{font:900 150px/.8 var(--display);color:transparent;-webkit-text-stroke:2px var(--ball);margin:14px 0 6px;letter-spacing:-.02em}
+.teaser h2{color:#fff}
+.teaser p{margin:6px 0 0;opacity:.8}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 22px}
+
+/* v2fb */
+.admin-top{background:var(--ink);color:#fff;padding:18px 18px 20px}
+.admin-top .tag{display:inline-block;background:#3a1f1a;color:#ffb4a6;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.admin-top h1{margin:10px 0 0;font:900 40px/.9 var(--display);text-transform:uppercase}
+.summary{display:flex;gap:16px;align-items:center}
+.avg b{display:block;font:900 64px/.85 var(--display);color:var(--green)}
+.avg span{font-size:13px;color:var(--muted);font-weight:600}
+.bars{flex:1;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:14px 1fr 24px;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--tint);position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--green-3);border-radius:4px}
+.filter{display:flex;gap:6px;margin:0 10px;overflow:auto}
+.filter button{border:1.5px solid var(--line-2);border-radius:999px;padding:6px 12px;background:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.filter button.on{background:var(--ink);color:var(--ball);border-color:var(--ink)}
+.entry{margin:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.entry .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.entry .who{font-weight:700}
+.entry .who small{font-weight:600;color:var(--muted);margin-left:6px}
+.entry .when{font-size:12px;color:var(--muted)}
+.balls{display:flex;gap:2px;margin:6px 0 8px}
+.balls svg{width:16px;height:16px}
+.balls svg.off{filter:grayscale(1);opacity:.25}
+.entry dl{margin:0}
+.entry dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green-2);margin-top:8px}
+.entry dd{margin:2px 0 0}
+
+/* desktop / web (≥ 900px): same parts, wider layout */
+.desk-board{flex-direction:column;align-items:center;border-top:2px dashed #b9baae;padding-top:40px}
+.desk{width:1240px;zoom:.66;background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px #aaa}
+.chrome{display:flex;align-items:center;gap:7px;background:#e9e9e3;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#cfcfc6}
+.chrome span{margin-left:14px;background:#fff;border-radius:7px;padding:4px 14px;font-size:13px;color:var(--muted);flex:0 1 420px}
+.d-hero{margin:14px;border-radius:28px;background:var(--green);color:#fff;padding:34px 40px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:end;min-height:460px}
+.d-hero svg.court{position:absolute;right:300px;bottom:-60px;width:620px;opacity:.14}
+.d-hero-copy{position:relative;align-self:stretch;display:flex;flex-direction:column}
+.d-hero-copy .kicker{margin-top:auto}
+.d-hero h1{margin:0;font:900 170px/.8 var(--display);text-transform:uppercase;white-space:nowrap}
+.d-hero h1 em{font-style:normal;color:var(--ball)}
+.d-hero-copy>p:last-child{margin:18px 0 0;font-size:19px;opacity:.92;max-width:44ch}
+.d-hero-copy b{color:var(--ball)}
+.d-results{position:relative;background:var(--paper);color:var(--ink);border-radius:22px;padding:24px}
+.d-grid{display:grid;grid-template-columns:1fr 400px;gap:14px;margin:0 14px 14px;align-items:start}
+.d-grid section,.d-grid .teaser{margin:0}
+.d-grid section{padding:28px 30px}
+.d-grid .rate{max-width:420px}
+.d-grid .teaser{position:sticky;top:14px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end}
+.d-grid .teaser .big{font-size:230px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.d-grid .form-foot .btn{width:auto;padding:14px 34px;display:inline-flex}
+.d-admin{padding:26px 34px}
+.d-admin h1{font-size:54px}
+.d-fb{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px;align-items:start}
+.d-fb aside{position:sticky;top:14px}
+.d-fb aside section{margin:0 0 12px}
+.filter.v{flex-direction:column;margin:0}
+.filter.v button{text-align:left;border-radius:10px}
+.d-entries{columns:2;column-gap:14px}
+.d-entries .entry{margin:0 0 14px;break-inside:avoid}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="pball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#D7F04A"/><g fill="#9DB520"><circle cx="20" cy="9" r="2.6"/><circle cx="11" cy="15" r="2.6"/><circle cx="29" cy="15" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="12" cy="26" r="2.6"/><circle cx="28" cy="26" r="2.6"/><circle cx="20" cy="31" r="2.6"/></g></symbol>
+</svg>
+
+<div class="board">
+
+<!-- ============ HOME ============ -->
+<div>
+<p class="label">vgcup.online — new home</p>
+<div class="phone">
+  <div class="hero">
+    <svg class="court" viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="2" width="196" height="116"/><path d="M100 2v116M70 2v116M130 2v116M2 60h68M130 60h68"/></svg>
+    <div class="brand"><svg><use href="#pball"/></svg>Vice Governor's Pickleball Cup</div>
+    <p class="kicker">Salamat, Calapan!</p>
+    <h1>Thank<br><em>you</em></h1>
+    <p>for supporting <b>VG Cup 2.0</b>. To every player, official, volunteer and sponsor — three days, Dec 11–13, 2026, and you made every rally count.</p>
+  </div>
+
+  <section>
+    <h2>The results are in</h2>
+    <p class="sub">Schedules, scores, standings, brackets and champions.</p>
+    <div class="stats">
+      <div><b>198</b><span>players</span></div>
+      <div><b>6</b><span>categories</span></div>
+      <div><b>3</b><span>days</span></div>
+    </div>
+    <a class="btn ball" href="#">See VG Cup 2026 results →</a>
+  </section>
+
+  <section class="fb">
+    <h2>How was your experience?</h2>
+    <p class="sub">Tell us what to keep and what to fix for 3.0. Takes 30 seconds.</p>
+    <div class="fields">
+      <span class="q">Your rating</span>
+      <div class="rate">
+        <button aria-label="1"><svg><use href="#pball"/></svg></button>
+        <button aria-label="2"><svg><use href="#pball"/></svg></button>
+        <button aria-label="3"><svg><use href="#pball"/></svg></button>
+        <button aria-label="4"><svg><use href="#pball"/></svg></button>
+        <button aria-label="5"><svg><use href="#pball"/></svg></button>
+      </div>
+      <div class="rate-word">Tap a ball</div>
+
+      <label class="q" for="liked">What did you like? <small>optional</small></label>
+      <textarea id="liked" placeholder="e.g. live scores on the phone, the venue…"></textarea>
+
+      <label class="q" for="sugg">Suggestions for VG Cup 3.0 <small>optional</small></label>
+      <textarea id="sugg"></textarea>
+
+      <label class="q" for="nm">Your name <small>optional — leave blank to stay anonymous</small></label>
+      <input type="text" id="nm">
+
+      <span class="q">I was a… <small>optional</small></span>
+      <div class="roles"><button>Player</button><button>Spectator</button><button>Official</button><button>Sponsor</button></div>
+
+      <div class="form-foot">
+        <button class="btn green send">Send feedback</button>
+      </div>
+    </div>
+    <div class="sent">
+      <svg><use href="#pball"/></svg>
+      <h3>Salamat!</h3>
+      <p>Natanggap namin ang feedback mo. See you at VG Cup 3.0.</p>
+      <button class="again">Send another</button>
+    </div>
+  </section>
+
+  <div class="teaser">
+    <span class="k">Next up</span>
+    <div class="big">3.0</div>
+    <h2>VG Cup 3.0 · Coming 2027</h2>
+    <p>Keep your paddle ready. See you on the court.</p>
+  </div>
+  <div class="foot">vgcup.online · Powered by ATMOS</div>
+</div>
+</div>
+
+<!-- ============ V2FB ============ -->
+<div>
+<p class="label">vgcup.online/v2fb — organizer only (secret link)</p>
+<div class="phone">
+  <div class="admin-top">
+    <span class="tag">Private · do not share</span>
+    <h1>VG Cup 2.0<br>Feedback</h1>
+  </div>
+  <section>
+    <div class="summary">
+      <div class="avg"><b>4.6</b><span>avg · 37 replies</span></div>
+      <div class="bars">
+        <div class="bar">5<i style="--w:70%"></i>26</div>
+        <div class="bar">4<i style="--w:19%"></i>7</div>
+        <div class="bar">3<i style="--w:8%"></i>3</div>
+        <div class="bar">2<i style="--w:3%"></i>1</div>
+        <div class="bar">1<i style="--w:0%"></i>0</div>
+      </div>
+    </div>
+  </section>
+  <div class="filter"><button class="on">All 37</button><button>With suggestions 21</button><button>Players 24</button><button>Spectators 8</button><button>1–3 ★ 4</button></div>
+
+  <div class="entry">
+    <div class="top"><span class="who">Mark D.<small>Player</small></span><span class="when">Dec 14, 9:12 AM</span></div>
+    <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg></div>
+    <dl><dt>Liked</dt><dd>Live scores sa phone, alam ko agad kung anong court ako.</dd>
+    <dt>Suggestion for 3.0</dt><dd>More shade sa waiting area, and water station per court.</dd></dl>
+  </div>
+  <div class="entry">
+    <div class="top"><span class="who">Anonymous<small>Spectator</small></span><span class="when">Dec 14, 8:40 AM</span></div>
+    <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg></div>
+    <dl><dt>Liked</dt><dd>The finals on Sunday, ang ganda ng TV bracket.</dd></dl>
+  </div>
+  <div class="entry">
+    <div class="top"><span class="who">Anonymous</span><span class="when">Dec 13, 10:05 PM</span></div>
+    <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg></div>
+    <dl><dt>Suggestion for 3.0</dt><dd>Mas maaga sana ang start ng Day 2, natagalan ang games.</dd></dl>
+  </div>
+  <div class="foot">Sample data in this mockup</div>
+</div>
+</div>
+
+</div>
+
+<!-- ============ DESKTOP ============ -->
+<div class="board desk-board">
+
+<div>
+<p class="label">vgcup.online — new home · desktop / web</p>
+<div class="desk">
+  <div class="chrome"><i></i><i></i><i></i><span>vgcup.online</span></div>
+  <div class="d-hero">
+    <svg class="court" viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="2" width="196" height="116"/><path d="M100 2v116M70 2v116M130 2v116M2 60h68M130 60h68"/></svg>
+    <div class="d-hero-copy">
+      <div class="brand"><svg><use href="#pball"/></svg>Vice Governor's Pickleball Cup</div>
+      <p class="kicker">Salamat, Calapan!</p>
+      <h1>Thank <em>you</em></h1>
+      <p>for supporting <b>VG Cup 2.0</b>. To every player, official, volunteer and sponsor — three days, Dec 11–13, 2026, and you made every rally count.</p>
+    </div>
+    <div class="d-results">
+      <h2>The results are in</h2>
+      <p class="sub">Schedules, scores, standings, brackets and champions.</p>
+      <div class="stats">
+        <div><b>198</b><span>players</span></div>
+        <div><b>6</b><span>categories</span></div>
+        <div><b>3</b><span>days</span></div>
+      </div>
+      <a class="btn ball" href="#">See VG Cup 2026 results →</a>
+    </div>
+  </div>
+
+  <div class="d-grid">
+    <section class="fb">
+      <h2>How was your experience?</h2>
+      <p class="sub">Tell us what to keep and what to fix for 3.0. Takes 30 seconds.</p>
+      <div class="fields">
+        <span class="q">Your rating</span>
+        <div class="rate">
+          <button aria-label="1"><svg><use href="#pball"/></svg></button>
+          <button aria-label="2"><svg><use href="#pball"/></svg></button>
+          <button aria-label="3"><svg><use href="#pball"/></svg></button>
+          <button aria-label="4"><svg><use href="#pball"/></svg></button>
+          <button aria-label="5"><svg><use href="#pball"/></svg></button>
+        </div>
+        <div class="rate-word">Tap a ball</div>
+        <div class="two">
+          <div><label class="q">What did you like? <small>optional</small></label><textarea placeholder="e.g. live scores on the phone, the venue…"></textarea></div>
+          <div><label class="q">Suggestions for VG Cup 3.0 <small>optional</small></label><textarea></textarea></div>
+        </div>
+        <div class="two">
+          <div><label class="q">Your name <small>optional</small></label><input type="text" placeholder="Leave blank to stay anonymous"></div>
+          <div><span class="q">I was a… <small>optional</small></span><div class="roles"><button>Player</button><button>Spectator</button><button>Official</button><button>Sponsor</button></div></div>
+        </div>
+        <div class="form-foot"><button class="btn green send">Send feedback</button></div>
+      </div>
+      <div class="sent">
+        <svg><use href="#pball"/></svg>
+        <h3>Salamat!</h3>
+        <p>Natanggap namin ang feedback mo. See you at VG Cup 3.0.</p>
+        <button class="again">Send another</button>
+      </div>
+    </section>
+    <div class="teaser">
+      <span class="k">Next up</span>
+      <div class="big">3.0</div>
+      <h2>VG Cup 3.0 · Coming 2027</h2>
+      <p>Keep your paddle ready. See you on the court.</p>
+    </div>
+  </div>
+  <div class="foot">vgcup.online · Powered by ATMOS</div>
+</div>
+</div>
+
+<div>
+<p class="label">vgcup.online/v2fb — desktop / web</p>
+<div class="desk">
+  <div class="chrome"><i></i><i></i><i></i><span>vgcup.online/v2fb</span></div>
+  <div class="admin-top d-admin"><div><span class="tag">Private · do not share</span><h1>VG Cup 2.0 Feedback</h1></div></div>
+  <div class="d-fb">
+    <aside>
+      <section>
+        <div class="avg"><b>4.6</b><span>avg · 37 replies</span></div>
+        <div class="bars" style="margin-top:14px">
+          <div class="bar">5<i style="--w:70%"></i>26</div>
+          <div class="bar">4<i style="--w:19%"></i>7</div>
+          <div class="bar">3<i style="--w:8%"></i>3</div>
+          <div class="bar">2<i style="--w:3%"></i>1</div>
+          <div class="bar">1<i style="--w:0%"></i>0</div>
+        </div>
+      </section>
+      <div class="filter v"><button class="on">All 37</button><button>With suggestions 21</button><button>Players 24</button><button>Spectators 8</button><button>Officials 3</button><button>1–3 ★ 4</button></div>
+    </aside>
+    <div class="d-entries">
+      <div class="entry">
+        <div class="top"><span class="who">Mark D.<small>Player</small></span><span class="when">Dec 14, 9:12 AM</span></div>
+        <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg></div>
+        <dl><dt>Liked</dt><dd>Live scores sa phone, alam ko agad kung anong court ako.</dd><dt>Suggestion for 3.0</dt><dd>More shade sa waiting area, and water station per court.</dd></dl>
+      </div>
+      <div class="entry">
+        <div class="top"><span class="who">Anonymous<small>Spectator</small></span><span class="when">Dec 14, 8:40 AM</span></div>
+        <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg></div>
+        <dl><dt>Liked</dt><dd>The finals on Sunday, ang ganda ng TV bracket.</dd></dl>
+      </div>
+      <div class="entry">
+        <div class="top"><span class="who">Anonymous</span><span class="when">Dec 13, 10:05 PM</span></div>
+        <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg><svg class="off"><use href="#pball"/></svg></div>
+        <dl><dt>Suggestion for 3.0</dt><dd>Mas maaga sana ang start ng Day 2, natagalan ang games.</dd></dl>
+      </div>
+      <div class="entry">
+        <div class="top"><span class="who">Coach Rey<small>Official</small></span><span class="when">Dec 13, 9:30 PM</span></div>
+        <div class="balls"><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg><svg><use href="#pball"/></svg></div>
+        <dl><dt>Liked</dt><dd>Smooth ang check-in at ang tawag ng courts.</dd><dt>Suggestion for 3.0</dt><dd>Dagdag na referee briefing bago mag-Day 1.</dd></dl>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Sample data in this mockup</div>
+</div>
+</div>
+
+</div>
+
+<script>
+const words=['','Not good','Could be better','Okay','Great','Loved it!'];
+document.querySelectorAll('.rate').forEach(r=>{const bs=r.querySelectorAll('button'),w=r.nextElementSibling;bs.forEach((b,i)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('on',j<=i));w.textContent=words[i+1]})});
+document.querySelectorAll('.roles').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const on=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.toggle('on',!on)}));
+document.querySelectorAll('.send').forEach(b=>b.onclick=()=>b.closest('.fb').classList.add('done'));
+document.querySelectorAll('.again').forEach(b=>b.onclick=()=>b.closest('.fb').classList.remove('done'));
+</script>
+</body>
+</html>

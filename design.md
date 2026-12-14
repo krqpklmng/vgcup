@@ -1,6 +1,6 @@
 # VG Cup 2026 event page
 
-Date: 2026-12-07 · Status: built on `staging` · Page: `index.html` in its own repo (`krqpklmng/vgcup`, GitHub Pages; custom domain to come) · Settings: `config.js`
+Date: 2026-12-07 · Status: built on `staging` · Page: `vgcup2026/index.html` (moved from `index.html` on 2026-12-14) in its own repo (`krqpklmng/vgcup`, GitHub Pages; custom domain to come) · Settings: `config.js`
 
 ## Intent
 
