@@ -20,7 +20,7 @@ Feedback is read by the organizer only, at `vgcup.online/v2fb`.
 1. **Hero** (green, same brand as the event page): pickleball mark, "Salamat!" kicker, big "THANK YOU" headline,
    "for supporting VG Cup 2.0" + 1–2 lines (players, officials, sponsors, Dec 11–13, 2026).
 2. **Results card**: "See the results" button → `/vgcup2026` (schedule, scores, playoffs, winners).
-   Small stats row: 198 players · 6 categories · 3 days (typed in HTML, same numbers as the event page).
+   Small stats row: 196 players · 9 categories · 3 days (typed in HTML, same numbers as the event page).
 3. **Feedback card** "How was your experience?":
    - Rating 1–5 balls (required)
    - What did you like? (optional, text)

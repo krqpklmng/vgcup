@@ -29,7 +29,7 @@ every 12 s while a game is playing, schedule every 3 min. About 25–30 reads a 
 ## Page
 
 - **Hero**: a drawn court (lines draw in, net rises), "VG CUP" letters, venue from setup. Dates, finals date
-  and counts (4 courts, 198 players, 6 categories) are typed in the HTML. A ball plays a **random rally**: serves from either side, drives, lobs, dinks,
+  and counts (4 courts, 196 players, 9 categories) are typed in the HTML. A ball plays a **random rally**: serves from either side, drives, lobs, dinks,
   cross-courts, random targets, heights and speeds; points end and a new serve starts. Live ticker of every court on the
   bottom edge. GSAP ScrollTrigger folds the hero away on scroll; anime.js v4 runs everything else.
 - **Bar**: tabs (bottom bar on phones), days (Day 1 Fri 11 · Day 2 Sat 12 · Day 3 Sun 13), name search, category chips.
